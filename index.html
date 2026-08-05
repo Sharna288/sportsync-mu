@@ -20,6 +20,7 @@
         <nav class="main-nav" aria-label="Main navigation">
           <a class="active" href="#events">Events</a>
           <a href="#notices">Notices</a>
+          <a href="#gallery">Gallery</a>
           <a href="#committee">Executive Committee</a>
         </nav>
         <div class="nav-actions">
@@ -58,21 +59,21 @@
             <h3>Inter-Department Cricket Tournament</h3>
             <p>Show your skills and play for your department in the biggest tournament of the semester.</p>
             <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="2026-08-18">18–23 August 2026</time></div>
-            <button class="button event-button register-trigger" data-event="Inter-Department Cricket Tournament">Enroll Now <span>→</span></button>
+            <button class="button event-button register-trigger" data-event="Inter-Department Cricket Tournament" data-event-name="Inter-Department Cricket Tournament">Enroll Now <span>→</span></button>
           </article>
           <article class="event-card">
             <div class="card-topline"><span class="tag-badge">FOOTBALL</span><span class="event-number">02</span></div>
             <h3>MU Football League 2026</h3>
             <p>Bring your team together for a season of competitive matches, pride, and campus glory.</p>
             <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="2026-08-28">28 August 2026</time></div>
-            <button class="button event-button register-trigger" data-event="MU Football League 2026">Enroll Now <span>→</span></button>
+            <button class="button event-button register-trigger" data-event="MU Football League 2026" data-event-name="MU Football League 2026">Enroll Now <span>→</span></button>
           </article>
           <article class="event-card">
             <div class="card-topline"><span class="tag-badge">FUTSAL</span><span class="event-number">03</span></div>
             <h3>Freshers' Futsal Cup</h3>
             <p>New to MU? Meet teammates, make memories, and kick off your university sports journey.</p>
             <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="2026-09-05">05–08 September 2026</time></div>
-            <button class="button event-button register-trigger" data-event="Freshers' Futsal Cup">Enroll Now <span>→</span></button>
+            <button class="button event-button register-trigger" data-event="Freshers' Futsal Cup" data-event-name="Freshers' Futsal Cup">Enroll Now <span>→</span></button>
           </article>
         </div>
       </section>
@@ -89,6 +90,25 @@
           <article class="notice-card"><div class="notice-icon">i</div><div><h3>Football League fixture has been announced</h3><p>Please review the official schedule before your first match and coordinate with your captain.</p></div><time datetime="2026-08-04">Published: 04 Aug 2026</time></article>
           <article class="notice-card"><div class="notice-icon">!</div><div><h3>Call for student sports volunteers</h3><p>Help make the Inter-Department Cricket Tournament a smooth and memorable experience.</p></div><time datetime="2026-08-02">Published: 02 Aug 2026</time></article>
           <article class="notice-card"><div class="notice-icon">★</div><div><h3>MU wins at Sylhet University Games</h3><p>Congratulations to every athlete who represented Metropolitan University with pride.</p></div><time datetime="2026-07-30">Published: 30 Jul 2026</time></article>
+        </div>
+      </section>
+
+      <section class="content-section gallery-section" id="gallery" aria-labelledby="gallery-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">THE HIGHLIGHT REEL</p>
+            <h2 id="gallery-title">Club Gallery</h2>
+          </div>
+          <p class="section-note">Moments from the fields, courts, and sidelines.</p>
+        </div>
+        <div class="gallery-controls">
+          <label class="gallery-search" for="gallery-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg><input id="gallery-search" type="search" placeholder="Search gallery" /></label>
+          <select id="gallery-category" aria-label="Filter gallery category"><option value="">All categories</option><option>Cricket</option><option>Football</option><option>Futsal</option><option>Basketball</option><option>Badminton</option></select>
+        </div>
+        <div class="gallery-grid" id="gallery-grid">
+          <article class="gallery-card" data-category="Football"><img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80" alt="Football match on a university field" /><div><span>FOOTBALL</span><h3>League Day</h3><p>18 August 2026</p></div></article>
+          <article class="gallery-card" data-category="Cricket"><img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=80" alt="Cricket match in progress" /><div><span>CRICKET</span><h3>Campus Cricket</h3><p>12 July 2026</p></div></article>
+          <article class="gallery-card" data-category="Basketball"><img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80" alt="Basketball players on court" /><div><span>BASKETBALL</span><h3>MU Court Session</h3><p>03 July 2026</p></div></article>
         </div>
       </section>
 
@@ -113,6 +133,11 @@
       </section>
     </main>
 
+    <div class="lightbox" id="galleryLightbox" role="dialog" aria-modal="true" aria-label="Gallery image preview">
+      <button type="button" aria-label="Close image preview">×</button>
+      <img src="" alt="" />
+    </div>
+
     <footer>
       <div><a class="footer-brand" href="#top">SportsSync <em>MU</em></a><p>Metropolitan University Sports Club</p></div>
       <p>© 2026 SportsSync MU. All rights reserved.</p>
@@ -124,13 +149,28 @@
         <button class="modal-close" aria-label="Close dialog" data-close-modal>×</button>
         <p class="section-kicker">SPORTSSYNC MU</p>
         <h2 id="modalTitle">Welcome to the team.</h2>
-        <p class="modal-description">Sign in to manage your events, registrations, and club updates.</p>
-        <form id="authForm">
-          <label>Email address<input required type="email" placeholder="you@metrouni.edu.bd" /></label>
-          <label>Password<input required type="password" placeholder="••••••••" minlength="6" /></label>
+        <p class="modal-description" id="auth-description">Sign in to manage your events, registrations, and club updates.</p>
+        <form id="authForm" novalidate>
+          <label>Email address<input required name="email" type="email" autocomplete="email" placeholder="you@metrouni.edu.bd" /></label>
+          <label>Password<input required name="password" type="password" autocomplete="current-password" placeholder="••••••••" minlength="8" /></label>
           <button class="button" type="submit">Continue <span>→</span></button>
         </form>
-        <p class="modal-switch">New to SportsSync? <button class="join-trigger" type="button">Create an account</button></p>
+        <form id="memberRegistrationForm" class="member-registration-form" enctype="multipart/form-data" novalidate>
+          <div class="form-grid">
+            <label>Full name<input required name="name" type="text" autocomplete="name" placeholder="Your full name" /></label>
+            <label>Email address<input required name="email" type="email" autocomplete="email" placeholder="you@metrouni.edu.bd" /></label>
+            <label>Password<input required name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" /></label>
+            <label>Profile photo<input required name="profilePhoto" type="file" accept="image/*" /></label>
+            <label>Phone number<input required name="phone" type="tel" autocomplete="tel" placeholder="+880 1XXX-XXXXXX" /></label>
+            <label>Student ID<input required name="studentId" type="text" placeholder="232-115-000" /></label>
+            <label>Department<input required name="department" type="text" placeholder="Computer Science & Engineering" /></label>
+            <label>Batch<input required name="batch" type="text" placeholder="59" /></label>
+            <label>Session<input required name="session" type="text" placeholder="2023–24" /></label>
+            <label>Gender <small>(optional)</small><select name="gender"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Non-binary</option></select></label>
+          </div>
+          <button class="button" type="submit">Submit for approval <span>→</span></button>
+        </form>
+        <p class="modal-switch" id="auth-switch">New to SportsSync? <button class="join-trigger" type="button">Create an account</button></p>
       </div>
     </div>
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SportsSync MU member profile." />
+    <title>My Profile | SportsSync MU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="portal-body">
+    <header class="header">
+      <div class="nav-wrap">
+        <a class="brand" href="index.html"><span class="brand-mark">MU</span><span>SportsSync <em>MU</em></span></a>
+        <nav class="main-nav profile-nav"><a href="index.html#events">Events</a><a href="index.html#notices">Notices</a><a href="index.html#gallery">Gallery</a></nav>
+        <div class="nav-actions"><a class="text-button" href="index.html">Home</a><button class="button nav-button" id="logoutButton">Log out</button></div>
+      </div>
+    </header>
+    <main class="profile-page" id="profilePage">
+      <div class="profile-loading skeleton-block"><span></span><span></span><span></span></div>
+    </main>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+    <script src="profile.js"></script>
+  </body>
+</html>
