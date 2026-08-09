@@ -1,18 +1,56 @@
+const API_BASE = '/api';
+const sessionKey = 'sportsync-session';
 const body = document.body;
 const header = document.querySelector('.header');
 const menuButton = document.querySelector('.menu-button');
 const authModal = document.querySelector('#authModal');
 const registerModal = document.querySelector('#registerModal');
+const authCard = authModal?.querySelector('.modal-card');
 const selectedEvent = document.querySelector('#selectedEvent');
 const toast = document.querySelector('.toast');
 let toastTimer;
 
+function getSession() {
+  try { return JSON.parse(localStorage.getItem(sessionKey)); } catch (_error) { return null; }
+}
+
+function setSession(session) {
+  localStorage.setItem(sessionKey, JSON.stringify(session));
+}
+
+function clearSession() {
+  localStorage.removeItem(sessionKey);
+}
+
+function showToast(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+}
+
+async function apiRequest(path, options = {}) {
+  const session = getSession();
+  const headers = { ...(options.headers || {}) };
+  if (session?.token) headers.Authorization = `Bearer ${session.token}`;
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  const isJson = response.headers.get('content-type')?.includes('application/json');
+  const data = isJson ? await response.json() : null;
+  if (!response.ok) {
+    const error = new Error(data?.message || 'The request could not be completed.');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
 function openModal(modal) {
+  if (!modal) return;
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
   body.classList.add('modal-open');
-  const firstField = modal.querySelector('input, select');
-  if (firstField) setTimeout(() => firstField.focus(), 80);
+  setTimeout(() => modal.querySelector('input, select')?.focus(), 80);
 }
 
 function closeModals() {
@@ -23,16 +61,33 @@ function closeModals() {
   body.classList.remove('modal-open');
 }
 
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+function showLoginForm() {
+  authCard?.classList.remove('registration-mode');
+  const title = document.querySelector('#modalTitle');
+  const description = document.querySelector('#auth-description');
+  if (title) title.textContent = 'Welcome to the team.';
+  if (description) description.textContent = 'Sign in to manage your events, registrations, and club updates.';
+}
+
+function showRegistrationForm() {
+  authCard?.classList.add('registration-mode');
+  const title = document.querySelector('#modalTitle');
+  const description = document.querySelector('#auth-description');
+  if (title) title.textContent = 'Join SportsSync MU.';
+  if (description) description.textContent = 'Complete your membership profile. An administrator will review your application.';
+}
+
+function handleApiError(error) {
+  if (error instanceof TypeError && /fetch/i.test(error.message)) {
+    showToast('The portal server is unavailable. Run the app with npm start and try again.');
+    return;
+  }
+  showToast(error.message || 'Something went wrong. Please try again.');
 }
 
 document.querySelectorAll('.login-trigger').forEach((button) => {
   button.addEventListener('click', () => {
-    document.querySelector('#modalTitle').innerHTML = 'Welcome to<br /><i>the team.</i>';
+    showLoginForm();
     openModal(authModal);
   });
 });
@@ -40,69 +95,159 @@ document.querySelectorAll('.login-trigger').forEach((button) => {
 document.querySelectorAll('.join-trigger').forEach((button) => {
   button.addEventListener('click', (event) => {
     if (button.tagName === 'A') event.preventDefault();
-    closeModals();
+    showRegistrationForm();
     openModal(authModal);
-    document.querySelector('#modalTitle').innerHTML = 'Join <i>the team.</i>';
   });
 });
 
 document.querySelectorAll('.register-trigger').forEach((button) => {
-  button.addEventListener('click', () => {
-    selectedEvent.textContent = button.dataset.event || 'this event';
+  button.addEventListener('click', async () => {
+    const session = getSession();
+    if (!session) {
+      showLoginForm();
+      openModal(authModal);
+      showToast('Please log in with an approved account before registering for an event.');
+      return;
+    }
+    const eventId = button.dataset.eventId;
+    if (eventId) {
+      try {
+        await apiRequest(`/events/${eventId}/register`, { method: 'POST' });
+        showToast(`Registration for ${button.dataset.event} was successful.`);
+      } catch (error) { handleApiError(error); }
+      return;
+    }
+    if (selectedEvent) selectedEvent.textContent = button.dataset.event || 'this event';
     openModal(registerModal);
   });
 });
 
-document.querySelectorAll('[data-close-modal]').forEach((button) => {
-  button.addEventListener('click', closeModals);
+document.querySelectorAll('[data-close-modal]').forEach((button) => button.addEventListener('click', closeModals));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModals(); });
+
+document.querySelector('#authForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const submit = form.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  submit.textContent = 'Signing in…';
+  try {
+    const data = await apiRequest('/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    setSession(data);
+    closeModals();
+    showToast(`Welcome back, ${data.user.name}.`);
+    window.setTimeout(() => { window.location.href = data.user.role === 'admin' ? 'admin.html' : 'profile.html'; }, 650);
+  } catch (error) { handleApiError(error); }
+  finally { submit.disabled = false; submit.innerHTML = 'Continue <span>→</span>'; }
 });
 
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeModals();
+document.querySelector('#memberRegistrationForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const submit = form.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  submit.textContent = 'Submitting…';
+  try {
+    const data = await apiRequest('/auth/register', { method: 'POST', body: new FormData(form) });
+    form.reset();
+    showLoginForm();
+    showToast(data.message);
+  } catch (error) { handleApiError(error); }
+  finally { submit.disabled = false; submit.innerHTML = 'Submit for approval <span>→</span>'; }
 });
 
-document.querySelector('#authForm').addEventListener('submit', (event) => {
+document.querySelector('#registerForm')?.addEventListener('submit', (event) => {
   event.preventDefault();
   closeModals();
-  showToast('You’re signed in. Your SportSync dashboard is ready.');
+  showToast(`Your registration for ${selectedEvent?.textContent || 'this event'} has been received.`);
   event.currentTarget.reset();
 });
 
-document.querySelector('#registerForm').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const eventName = selectedEvent.textContent;
-  closeModals();
-  showToast(`You’re in! Your registration for ${eventName} has been received.`);
-  event.currentTarget.reset();
-});
-
-document.querySelectorAll('[data-toast]').forEach((element) => {
-  element.addEventListener('click', () => showToast(element.dataset.toast));
-});
-
-menuButton.addEventListener('click', () => {
-  const open = header.classList.toggle('menu-open');
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-});
-
-document.querySelectorAll('.main-nav a').forEach((link) => {
-  link.addEventListener('click', () => {
-    header.classList.remove('menu-open');
-    menuButton.setAttribute('aria-expanded', 'false');
+if (menuButton && header) {
+  menuButton.addEventListener('click', () => {
+    const open = header.classList.toggle('menu-open');
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
   });
-});
+}
 
 const sectionLinks = [...document.querySelectorAll('.main-nav a')];
-const linkedSections = sectionLinks
-  .map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) }))
-  .filter(({ section }) => section);
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
+const linkedSections = sectionLinks.map((link) => ({ link, section: document.querySelector(link.getAttribute('href')) })).filter(({ section }) => section);
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     linkedSections.forEach(({ link, section }) => link.classList.toggle('active', section === entry.target));
-  });
-}, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+  }), { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+  linkedSections.forEach(({ section }) => observer.observe(section));
+}
+sectionLinks.forEach((link) => link.addEventListener('click', () => {
+  header?.classList.remove('menu-open');
+  menuButton?.setAttribute('aria-expanded', 'false');
+}));
 
-linkedSections.forEach(({ section }) => observer.observe(section));
+function openLightbox(image) {
+  const lightbox = document.querySelector('#galleryLightbox');
+  if (!lightbox) return;
+  lightbox.querySelector('img').src = image.src;
+  lightbox.querySelector('img').alt = image.alt;
+  lightbox.classList.add('is-open');
+}
+
+function initializeGallery() {
+  const grid = document.querySelector('#gallery-grid');
+  const search = document.querySelector('#gallery-search');
+  const category = document.querySelector('#gallery-category');
+  if (!grid || !search || !category) return;
+  const filterCards = () => {
+    const query = search.value.toLowerCase().trim();
+    [...grid.children].forEach((card) => {
+      const matchesText = card.textContent.toLowerCase().includes(query);
+      const matchesCategory = !category.value || card.dataset.category === category.value;
+      card.classList.toggle('is-hidden', !matchesText || !matchesCategory);
+    });
+  };
+  search.addEventListener('input', filterCards);
+  category.addEventListener('change', filterCards);
+  grid.addEventListener('click', (event) => {
+    const image = event.target.closest('.gallery-card')?.querySelector('img');
+    if (image) openLightbox(image);
+  });
+  apiRequest('/gallery').then(({ gallery }) => {
+    if (!gallery.length) return;
+    grid.innerHTML = gallery.flatMap((item) => item.images.map((image) => `
+      <article class="gallery-card" data-category="${escapeHtml(item.category)}"><img src="${escapeHtml(image.url)}" alt="${escapeHtml(image.alt || item.eventName)}" /><div><span>${escapeHtml(item.category).toUpperCase()}</span><h3>${escapeHtml(item.eventName)}</h3><p>${new Date(item.eventDate).toLocaleDateString()}</p></div></article>
+    `)).join('');
+    filterCards();
+  }).catch(() => {});
+}
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
+}
+
+async function hydrateEventActions() {
+  try {
+    const { events } = await apiRequest('/events?status=Open');
+    document.querySelectorAll('.register-trigger[data-event-name]').forEach((button) => {
+      const matchingEvent = events.find((event) => event.name === button.dataset.eventName);
+      if (matchingEvent) button.dataset.eventId = matchingEvent._id;
+    });
+  } catch (_error) { /* Static cards remain usable while the backend is unavailable. */ }
+}
+
+function initializeLightbox() {
+  const lightbox = document.querySelector('#galleryLightbox');
+  if (!lightbox) return;
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox || event.target.matches('button')) lightbox.classList.remove('is-open');
+  });
+}
+
+initializeGallery();
+initializeLightbox();
+hydrateEventActions();
