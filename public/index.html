@@ -10,11 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
 
-<<<<<<< HEAD
-    <!-- React, ReactDOM & Babel CDN for embedded React Component -->
-=======
     <!-- React, ReactDOM & Babel CDN -->
->>>>>>> 218aa5b (handle photo upload and category)
     <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
     <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
@@ -122,14 +118,8 @@
           <p class="section-note">A team committed to making every student feel part of the game.</p>
         </div>
         
-<<<<<<< HEAD
-        <div class="committee-grid" id="committee-grid">
-          <p style="text-align: center; width: 100%; grid-column: 1 / -1; color: var(--muted);">Loading committee members...</p>
-=======
-        
         <div id="committee-container">
           <!-- Dynamically Folder Cards or Members will be rendered here -->
->>>>>>> 218aa5b (handle photo upload and category)
         </div>
       </section>
     </main>
@@ -141,9 +131,6 @@
 
     <script src="app.js"></script>
    <script src="gallery-component.js"></script>
-
-    <!-- React Gallery Component Script -->
-    <script type="text/babel" src="gallery-component.js"></script>
 
     <script>
       let allMembers = [];
@@ -157,25 +144,17 @@
           if (result.success && result.data && result.data.length > 0) {
             allMembers = result.data;
           } else {
-<<<<<<< HEAD
-            grid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--muted);">No committee members found.</p>';
-=======
             allMembers = [
               { fullName: "Dr. Toqfique Rahman Chowdhury", position: "Chief Patron", category: "Patrons" },
               { fullName: "Tanwir M. O. Rahman Chowdhury", position: "Patron", category: "Patrons" },
               { fullName: "Professor Mohammad Ishrat Ibne Ismail", position: "Chief Adviser", category: "Advisors" },
               { fullName: "Sample Member 1", position: "General Secretary", category: "Executive Committee" }
             ];
->>>>>>> 218aa5b (handle photo upload and category)
           }
           renderCommitteeView();
         } catch (error) {
           console.error('Error fetching committee members:', error);
-<<<<<<< HEAD
-          grid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #ff6b6b;">Failed to load committee members.</p>';
-=======
           renderCommitteeView();
->>>>>>> 218aa5b (handle photo upload and category)
         }
       }
 
