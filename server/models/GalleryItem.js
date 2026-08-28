@@ -10,8 +10,20 @@ const galleryItemSchema = new mongoose.Schema({
   eventName: { type: String, required: true, trim: true, maxlength: 150 },
   eventDescription: { type: String, trim: true, maxlength: 1000, default: '' },
   eventDate: { type: Date, required: true, index: true },
-  category: { type: String, required: true, trim: true, maxlength: 50, index: true },
-  images: { type: [galleryImageSchema], validate: [(images) => images.length > 0, 'At least one image is required.'] },
+  
+  // ক্যাটাগরি ফিল্ড (Cricket, Football, Meetings, Tournaments ইত্যাদি)
+  category: { 
+    type: String, 
+    required: true, 
+    trim: true, 
+    maxlength: 50, 
+    index: true 
+  },
+  
+  images: { 
+    type: [galleryImageSchema], 
+    validate: [(images) => images.length > 0, 'At least one image is required.'] 
+  },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 

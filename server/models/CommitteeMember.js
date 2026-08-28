@@ -1,8 +1,22 @@
 const mongoose = require('mongoose');
 
 const committeeMemberSchema = new mongoose.Schema({
-  photo: { url: { type: String, default: '' }, publicId: { type: String, default: '' } },
+  photo: { 
+    url: { type: String, default: '' }, 
+    publicId: { type: String, default: '' } 
+  },
   fullName: { type: String, required: true, trim: true, maxlength: 100 },
+  
+  // ক্যাটাগরি ফিল্ড যুক্ত করা হয়েছে (Patrons, Advisors, Executive Committee ইত্যাদি চেনার জন্য)
+  category: { 
+    type: String, 
+    required: true, 
+    trim: true, 
+    enum: ['Patrons', 'Advisors', 'Executive Committee'], // প্রয়োজন অনুযায়ী নাম পরিবর্তন করতে পারেন
+    default: 'Executive Committee',
+    index: true 
+  },
+  
   position: { type: String, required: true, trim: true, maxlength: 100 },
   department: { type: String, required: true, trim: true, maxlength: 100 },
   studentId: { type: String, required: true, trim: true, maxlength: 50 },
