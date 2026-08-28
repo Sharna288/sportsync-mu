@@ -2,10 +2,8 @@ const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Root ফোল্ডারে থাকা .env লোড করার জন্য Path সেট করা হয়েছে
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') }); 
 
-// একই ফোল্ডারে (server/models) থাকা Member Model ইম্পোর্ট করা হলো
 const Member = require('./Member'); 
 
 const membersData = [
