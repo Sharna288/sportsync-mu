@@ -205,12 +205,26 @@
               ${filtered.length > 0 ? filtered.map(member => {
                 const name = member.fullName || member.name || 'Member';
                 const pos = member.position || member.designation || '';
-                const photoUrl = member.photo && member.photo.url ? member.photo.url : member.image;
-
+                const photoUrl = `/images/members/${encodeURIComponent(name.trim())}.jpeg`;
                 return `
                   <article class="member-card">
                     <div class="avatar">
-                      ${photoUrl ? `<img src="${photoUrl}" alt="${name}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onError="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><span style="display:none;">${name.charAt(0)}</span>` : name.charAt(0)}
+                     ${photoUrl ? `
+  <img
+    src="${photoUrl}"
+    alt="${name}"
+    class="member-poster-photo"
+    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+  />
+
+  <span class="member-photo-fallback">
+    ${name.charAt(0).toUpperCase()}
+  </span>
+` : `
+  <span class="member-photo-fallback">
+    ${name.charAt(0).toUpperCase()}
+  </span>
+`}
                     </div>
                     <h3>${name}</h3>
                     <span class="role-badge">${pos}</span>

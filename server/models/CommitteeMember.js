@@ -7,12 +7,12 @@ const committeeMemberSchema = new mongoose.Schema({
   },
   fullName: { type: String, required: true, trim: true, maxlength: 100 },
   
-  // ক্যাটাগরি ফিল্ড যুক্ত করা হয়েছে (Patrons, Advisors, Executive Committee ইত্যাদি চেনার জন্য)
+  
   category: { 
     type: String, 
     required: true, 
     trim: true, 
-    enum: ['Patrons', 'Advisors', 'Executive Committee'], // প্রয়োজন অনুযায়ী নাম পরিবর্তন করতে পারেন
+    enum: ['Patrons', 'Advisors', 'Executive Committee'], 
     default: 'Executive Committee',
     index: true 
   },
