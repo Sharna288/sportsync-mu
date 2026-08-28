@@ -3,18 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="SportSync MU — Metropolitan University Sports Club events, notices, and committee." />
+    <meta
+      name="description"
+      content="SportSync MU — Metropolitan University Sports Club events, notices, and committee."
+    />
     <title>SportsSync MU</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
     <link rel="stylesheet" href="styles.css" />
 
     <!-- React, ReactDOM & Babel CDN -->
-    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
     <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
   </head>
+
   <body>
     <header class="header" id="top">
       <div class="nav-wrap">
@@ -22,6 +37,7 @@
           <span class="brand-mark" aria-hidden="true">MU</span>
           <span>SportsSync <em>MU</em></span>
         </a>
+
         <nav class="main-nav" aria-label="Main navigation">
           <a class="active" href="#events">Events</a>
           <a href="#notices">Notices</a>
@@ -29,108 +45,288 @@
           <a href="#committee">Executive Committee</a>
           <a href="#achievements">Achievements</a>
         </nav>
+
         <div class="nav-actions">
           <button class="text-button login-trigger">Log in</button>
           <button class="button nav-button join-trigger">Join Club</button>
         </div>
-        <button class="menu-button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+
+        <button
+          class="menu-button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </header>
 
     <main class="page-shell">
+      <!-- Hero -->
       <section class="club-hero" aria-labelledby="site-title">
         <div class="club-logo">
-          <img src="images/logo.jpg.jpeg" alt="Metropolitan University Sports Club logo" />
+          <img
+            src="images/logo.jpg.jpeg"
+            alt="Metropolitan University Sports Club logo"
+          />
         </div>
+
         <p class="hero-kicker">METROPOLITAN UNIVERSITY</p>
+
         <h1 id="site-title">SportsSync MU</h1>
-        <p class="hero-subtitle">Your home for campus sports, events and team spirit.</p>
+
+        <p class="hero-subtitle">
+          Your home for campus sports, events and team spirit.
+        </p>
+
         <div class="hero-metrics" aria-label="SportsSync highlights">
-          <div><strong>5+</strong><span>Sports to explore</span></div>
-          <div><strong>1</strong><span>Club community</span></div>
-          <div><strong>24/7</strong><span>Event information</span></div>
+          <div>
+            <strong>5+</strong>
+            <span>Sports to explore</span>
+          </div>
+
+          <div>
+            <strong>1</strong>
+            <span>Club community</span>
+          </div>
+
+          <div>
+            <strong>24/7</strong>
+            <span>Event information</span>
+          </div>
         </div>
       </section>
 
-      <section class="content-section" id="events" aria-labelledby="events-title">
+      <!-- Events -->
+      <section
+        class="content-section"
+        id="events"
+        aria-labelledby="events-title"
+      >
         <div class="section-heading">
           <div>
             <p class="section-kicker">WHAT'S HAPPENING</p>
             <h2 id="events-title">Upcoming Events</h2>
           </div>
-          <p class="section-note">Find your next game and claim your spot.</p>
+
+          <p class="section-note">
+            Find your next game and claim your spot.
+          </p>
         </div>
+
         <label class="search-box" for="student-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
-          <input id="student-search" type="search" placeholder="Enter Student Name or ID..." />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6"></circle>
+            <path d="m16 16 4 4"></path>
+          </svg>
+
+          <input
+            id="student-search"
+            type="search"
+            placeholder="Enter Student Name or ID..."
+          />
         </label>
+
         <div class="event-grid" id="event-grid">
           <article class="event-card">
-            <div class="card-topline"><span class="tag-badge">CRICKET</span><span class="event-number">01</span></div>
+            <div class="card-topline">
+              <span class="tag-badge">CRICKET</span>
+              <span class="event-number">01</span>
+            </div>
+
             <h3>Inter-Department Cricket Tournament</h3>
-            <p>Show your skills and play for your department in the biggest tournament of the semester.</p>
-            <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="2026-08-18">18–23 August 2026</time></div>
-            <button class="button event-button register-trigger" data-event="Inter-Department Cricket Tournament" data-event-name="Inter-Department Cricket Tournament">Enroll Now <span>→</span></button>
+
+            <p>
+              Show your skills and play for your department in the biggest
+              tournament of the semester.
+            </p>
+
+            <div class="event-date">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M8 3v4M16 3v4M3 10h18"></path>
+              </svg>
+
+              <time datetime="2026-08-18">18–23 August 2026</time>
+            </div>
+
+            <button
+              class="button event-button register-trigger"
+              data-event="Inter-Department Cricket Tournament"
+              data-event-name="Inter-Department Cricket Tournament"
+            >
+              Enroll Now <span>→</span>
+            </button>
           </article>
+
           <article class="event-card">
-            <div class="card-topline"><span class="tag-badge">FOOTBALL</span><span class="event-number">02</span></div>
+            <div class="card-topline">
+              <span class="tag-badge">FOOTBALL</span>
+              <span class="event-number">02</span>
+            </div>
+
             <h3>MU Football League 2026</h3>
-            <p>Bring your team together for a season of competitive matches, pride, and campus glory.</p>
-            <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="2026-08-28">28 August 2026</time></div>
-            <button class="button event-button register-trigger" data-event="MU Football League 2026" data-event-name="MU Football League 2026">Enroll Now <span>→</span></button>
+
+            <p>
+              Bring your team together for a season of competitive matches,
+              pride, and campus glory.
+            </p>
+
+            <div class="event-date">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M8 3v4M16 3v4M3 10h18"></path>
+              </svg>
+
+              <time datetime="2026-08-28">28 August 2026</time>
+            </div>
+
+            <button
+              class="button event-button register-trigger"
+              data-event="MU Football League 2026"
+              data-event-name="MU Football League 2026"
+            >
+              Enroll Now <span>→</span>
+            </button>
           </article>
+
           <article class="event-card">
-            <div class="card-topline"><span class="tag-badge">FUTSAL</span><span class="event-number">03</span></div>
+            <div class="card-topline">
+              <span class="tag-badge">FUTSAL</span>
+              <span class="event-number">03</span>
+            </div>
+
             <h3>Freshers' Futsal Cup</h3>
-            <p>New to MU? Meet teammates, make memories, and kick off your university sports journey.</p>
-            <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="2026-09-05">05–08 September 2026</time></div>
-            <button class="button event-button register-trigger" data-event="Freshers' Futsal Cup" data-event-name="Freshers' Futsal Cup">Enroll Now <span>→</span></button>
+
+            <p>
+              New to MU? Meet teammates, make memories, and kick off your
+              university sports journey.
+            </p>
+
+            <div class="event-date">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M8 3v4M16 3v4M3 10h18"></path>
+              </svg>
+
+              <time datetime="2026-09-05">05–08 September 2026</time>
+            </div>
+
+            <button
+              class="button event-button register-trigger"
+              data-event="Freshers' Futsal Cup"
+              data-event-name="Freshers' Futsal Cup"
+            >
+              Enroll Now <span>→</span>
+            </button>
           </article>
         </div>
       </section>
 
-      <section class="content-section notices-section" id="notices" aria-labelledby="notices-title">
+      <!-- Notices -->
+      <section
+        class="content-section notices-section"
+        id="notices"
+        aria-labelledby="notices-title"
+      >
         <div class="section-heading">
           <div>
             <p class="section-kicker">CLUB UPDATES</p>
             <h2 id="notices-title">Latest Notices</h2>
           </div>
-          <a class="section-link" href="#all-notices">View all notices <span>→</span></a>
+
+          <a class="section-link" href="#all-notices">
+            View all notices <span>→</span>
+          </a>
         </div>
+
         <div class="notice-list" id="notice-list">
-          <article class="notice-card"><div class="notice-icon">i</div><div><h3>Football League fixture has been announced</h3><p>Please review the official schedule before your first match and coordinate with your captain.</p></div><time datetime="2026-08-04">Published: 04 Aug 2026</time></article>
-          <article class="notice-card"><div class="notice-icon">!</div><div><h3>Call for student sports volunteers</h3><p>Help make the Inter-Department Cricket Tournament a smooth and memorable experience.</p></div><time datetime="2026-08-02">Published: 02 Aug 2026</time></article>
+          <article class="notice-card">
+            <div class="notice-icon">i</div>
+
+            <div>
+              <h3>Football League fixture has been announced</h3>
+              <p>
+                Please review the official schedule before your first match
+                and coordinate with your captain.
+              </p>
+            </div>
+
+            <time datetime="2026-08-04">
+              Published: 04 Aug 2026
+            </time>
+          </article>
+
+          <article class="notice-card">
+            <div class="notice-icon">!</div>
+
+            <div>
+              <h3>Call for student sports volunteers</h3>
+              <p>
+                Help make the Inter-Department Cricket Tournament a smooth and
+                memorable experience.
+              </p>
+            </div>
+
+            <time datetime="2026-08-02">
+              Published: 02 Aug 2026
+            </time>
+          </article>
         </div>
       </section>
 
-      <!-- React Gallery Container Section -->
-      <section class="content-section gallery-section" id="gallery" aria-labelledby="gallery-title">
+      <!-- Gallery -->
+      <section
+        class="content-section gallery-section"
+        id="gallery"
+        aria-labelledby="gallery-title"
+      >
         <div id="react-gallery-root"></div>
       </section>
 
-      <!-- Committee Section with Folders -->
-      <section class="content-section committee-section" id="committee" aria-labelledby="committee-title">
+      <!-- Committee -->
+      <section
+        class="content-section committee-section"
+        id="committee"
+        aria-labelledby="committee-title"
+      >
         <div class="section-heading">
           <div>
             <p class="section-kicker">THE PEOPLE BEHIND THE PLAY</p>
-            <h2 id="committee-title">Executive Committee & Committee Members</h2>
+
+            <h2 id="committee-title">
+              Executive Committee & Committee Members
+            </h2>
           </div>
-          <p class="section-note">A team committed to making every student feel part of the game.</p>
+
+          <p class="section-note">
+            A team committed to making every student feel part of the game.
+          </p>
         </div>
-        
+
         <div id="committee-container">
           <!-- Dynamically Folder Cards or Members will be rendered here -->
         </div>
       </section>
     </main>
 
+    <!-- Footer -->
     <footer>
-      <div><a class="footer-brand" href="#top">SportsSync <em>MU</em></a><p>Metropolitan University Sports Club</p></div>
+      <div>
+        <a class="footer-brand" href="#top">
+          SportsSync <em>MU</em>
+        </a>
+
+        <p>Metropolitan University Sports Club</p>
+      </div>
+
       <p>© 2026 SportsSync MU. All rights reserved.</p>
     </footer>
 
     <script src="app.js"></script>
-   <script src="gallery-component.js"></script>
+    <script src="gallery-component.js"></script>
 
     <script>
       let allMembers = [];
@@ -141,97 +337,255 @@
           const response = await fetch('/api/members');
           const result = await response.json();
 
-          if (result.success && result.data && result.data.length > 0) {
+          if (
+            result.success &&
+            result.data &&
+            result.data.length > 0
+          ) {
             allMembers = result.data;
           } else {
             allMembers = [
-              { fullName: "Dr. Toqfique Rahman Chowdhury", position: "Chief Patron", category: "Patrons" },
-              { fullName: "Tanwir M. O. Rahman Chowdhury", position: "Patron", category: "Patrons" },
-              { fullName: "Professor Mohammad Ishrat Ibne Ismail", position: "Chief Adviser", category: "Advisors" },
-              { fullName: "Sample Member 1", position: "General Secretary", category: "Executive Committee" }
+              {
+                fullName: "Dr. Toqfique Rahman Chowdhury",
+                position: "Chief Patron",
+                category: "Patrons"
+              },
+              {
+                fullName: "Tanwir M. O. Rahman Chowdhury",
+                position: "Patron",
+                category: "Patrons"
+              },
+              {
+                fullName: "Professor Mohammad Ishrat Ibne Ismail",
+                position: "Chief Adviser",
+                category: "Advisors"
+              },
+              {
+                fullName: "Sample Member 1",
+                position: "General Secretary",
+                category: "Executive Committee"
+              }
             ];
           }
+
           renderCommitteeView();
         } catch (error) {
-          console.error('Error fetching committee members:', error);
+          console.error(
+            'Error fetching committee members:',
+            error
+          );
+
           renderCommitteeView();
         }
       }
 
       function renderCommitteeView() {
-        const container = document.getElementById('committee-container');
-        
+        const container =
+          document.getElementById('committee-container');
+
         if (!currentCategory) {
           const categories = [
-            { id: 'Patrons', title: 'Patrons' },
-            { id: 'Advisors', title: 'Advisors' },
-            { id: 'Executive Committee', title: 'Executive Committee' }
+            {
+              id: 'Patrons',
+              title: 'Patrons'
+            },
+            {
+              id: 'Advisors',
+              title: 'Advisors'
+            },
+            {
+              id: 'Executive Committee',
+              title: 'Executive Committee'
+            }
           ];
 
           container.innerHTML = `
             <div class="category-folder-grid">
-              ${categories.map(cat => {
-                const count = allMembers.filter(m => {
-                  const des = (m.position || m.designation || '').toLowerCase();
-                  const catType = (m.category || '').toLowerCase();
-                  if (cat.id === 'Patrons') return des.includes('patron') || catType.includes('patron');
-                  if (cat.id === 'Advisors') return des.includes('adviser') || des.includes('advisor') || catType.includes('advisor');
-                  return !des.includes('patron') && !des.includes('adviser') && !des.includes('advisor');
-                }).length;
+              ${categories
+                .map((cat) => {
+                  const count = allMembers.filter((m) => {
+                    const des = (
+                      m.position ||
+                      m.designation ||
+                      ''
+                    ).toLowerCase();
 
-                return `
-                  <div class="category-folder-card" onclick="selectCommitteeCategory('${cat.id}')">
-                    <div class="folder-icon">👥</div>
-                    <h3>${cat.title}</h3>
-                    <p>${count} Members</p>
-                  </div>
-                `;
-              }).join('')}
+                    const catType = (
+                      m.category ||
+                      ''
+                    ).toLowerCase();
+
+                    if (cat.id === 'Patrons') {
+                      return (
+                        des.includes('patron') ||
+                        catType.includes('patron')
+                      );
+                    }
+
+                    if (cat.id === 'Advisors') {
+                      return (
+                        des.includes('adviser') ||
+                        des.includes('advisor') ||
+                        catType.includes('advisor')
+                      );
+                    }
+
+                    return (
+                      !des.includes('patron') &&
+                      !des.includes('adviser') &&
+                      !des.includes('advisor')
+                    );
+                  }).length;
+
+                  return `
+                    <div
+                      class="category-folder-card"
+                      onclick="selectCommitteeCategory('${cat.id}')"
+                    >
+                      <div class="folder-icon">👥</div>
+
+                      <h3>${cat.title}</h3>
+
+                      <p>${count} Members</p>
+                    </div>
+                  `;
+                })
+                .join('')}
             </div>
           `;
         } else {
-          const filtered = allMembers.filter(m => {
-            const des = (m.position || m.designation || '').toLowerCase();
-            const catType = (m.category || '').toLowerCase();
-            if (currentCategory === 'Patrons') return des.includes('patron') || catType.includes('patron');
-            if (currentCategory === 'Advisors') return des.includes('adviser') || des.includes('advisor') || catType.includes('advisor');
-            return !des.includes('patron') && !des.includes('adviser') && !des.includes('advisor');
+          const filtered = allMembers.filter((m) => {
+            const des = (
+              m.position ||
+              m.designation ||
+              ''
+            ).toLowerCase();
+
+            const catType = (
+              m.category ||
+              ''
+            ).toLowerCase();
+
+            if (currentCategory === 'Patrons') {
+              return (
+                des.includes('patron') ||
+                catType.includes('patron')
+              );
+            }
+
+            if (currentCategory === 'Advisors') {
+              return (
+                des.includes('adviser') ||
+                des.includes('advisor') ||
+                catType.includes('advisor')
+              );
+            }
+
+            return (
+              !des.includes('patron') &&
+              !des.includes('adviser') &&
+              !des.includes('advisor')
+            );
           });
 
           container.innerHTML = `
-            <button class="back-category-btn" onclick="selectCommitteeCategory(null)">← Back to Categories</button>
-            <h3 style="color: white; margin: 20px 0 15px 0;">${currentCategory}</h3>
-            <div class="committee-grid">
-              ${filtered.length > 0 ? filtered.map(member => {
-                const name = member.fullName || member.name || 'Member';
-                const pos = member.position || member.designation || '';
-                const photoUrl = `/images/members/${encodeURIComponent(name.trim())}.jpeg`;
-                return `
-                  <article class="member-card">
-                    <div class="avatar">
-                     ${photoUrl ? `
-  <img
-    src="${photoUrl}"
-    alt="${name}"
-    class="member-poster-photo"
-    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-  />
+            <button
+              class="back-category-btn"
+              onclick="selectCommitteeCategory(null)"
+            >
+              ← Back to Categories
+            </button>
 
-  <span class="member-photo-fallback">
-    ${name.charAt(0).toUpperCase()}
-  </span>
-` : `
-  <span class="member-photo-fallback">
-    ${name.charAt(0).toUpperCase()}
-  </span>
-`}
-                    </div>
-                    <h3>${name}</h3>
-                    <span class="role-badge">${pos}</span>
-                    ${member.department ? `<p>${member.department}</p>` : ''}
-                  </article>
-                `;
-              }).join('') : '<p style="color:var(--muted);">No members found.</p>'}
+            <h3 style="color: white; margin: 20px 0 15px 0;">
+              ${currentCategory}
+            </h3>
+
+            <div class="committee-grid">
+              ${
+                filtered.length > 0
+                  ? filtered
+                      .map((member) => {
+                        const name =
+                          member.fullName ||
+                          member.name ||
+                          'Member';
+
+                        const pos =
+                          member.position ||
+                          member.designation ||
+                          '';
+
+                        /*
+                         * Photo priority:
+                         * 1. Cloudinary / uploaded photo URL
+                         * 2. Existing member.image
+                         * 3. Local member image
+                         */
+                        const photoUrl =
+                          member.photo &&
+                          member.photo.url
+                            ? member.photo.url
+                            : member.image
+                            ? member.image
+                            : `/images/members/${encodeURIComponent(
+                                name.trim()
+                              )}.jpeg`;
+
+                        return `
+                          <article class="member-card">
+                            <div class="avatar">
+
+                              <img
+                                src="${photoUrl}"
+                                alt="${name}"
+                                class="member-poster-photo"
+                                style="
+                                  width:100%;
+                                  height:100%;
+                                  border-radius:50%;
+                                  object-fit:cover;
+                                "
+                                onerror="
+                                  this.style.display='none';
+                                  this.nextElementSibling.style.display='flex';
+                                "
+                              />
+
+                              <span
+                                class="member-photo-fallback"
+                                style="
+                                  display:none;
+                                  align-items:center;
+                                  justify-content:center;
+                                  width:100%;
+                                  height:100%;
+                                  border-radius:50%;
+                                "
+                              >
+                                ${name
+                                  .charAt(0)
+                                  .toUpperCase()}
+                              </span>
+
+                            </div>
+
+                            <h3>${name}</h3>
+
+                            <span class="role-badge">
+                              ${pos}
+                            </span>
+
+                            ${
+                              member.department
+                                ? `<p>${member.department}</p>`
+                                : ''
+                            }
+                          </article>
+                        `;
+                      })
+                      .join('')
+                  : '<p style="color:var(--muted);">No members found.</p>'
+              }
             </div>
           `;
         }
@@ -242,7 +596,10 @@
         renderCommitteeView();
       }
 
-      document.addEventListener('DOMContentLoaded', loadCommitteeMembers);
+      document.addEventListener(
+        'DOMContentLoaded',
+        loadCommitteeMembers
+      );
     </script>
   </body>
 </html>
