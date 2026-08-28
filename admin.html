@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SportsSync MU administrator dashboard." />
+    <title>Admin Dashboard | SportsSync MU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin-body">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <a class="brand" href="index.html"><span class="brand-mark">MU</span><span>SportsSync <em>MU</em></span></a>
+        <p class="sidebar-caption">ADMIN DASHBOARD</p>
+        <nav id="adminNav" aria-label="Admin dashboard navigation">
+          <button class="is-active" data-view="dashboard">Overview</button>
+          <button data-view="members">Members</button>
+          <button data-view="registrations">Event Registrations</button>
+          <button data-view="committee">Executive Committee</button>
+          <button data-view="events">Events</button>
+          <button data-view="notices">Notices</button>
+          <button data-view="gallery">Gallery</button>
+          <button data-view="logins">Login History</button>
+          <button data-view="activity">Activity Logs</button>
+          <button data-view="exports">Excel Exports</button>
+        </nav>
+        <a class="sidebar-home" href="index.html">← Back to public site</a>
+      </aside>
+      <main class="admin-main">
+        <header class="admin-header"><div><p class="section-kicker">SPORTSSYNC MU</p><h1 id="adminTitle">Dashboard overview</h1></div><div class="admin-account"><span id="adminName">Loading…</span><button id="adminLogout">Log out</button></div></header>
+        <section id="adminView" class="admin-view" aria-live="polite"><div class="dashboard-skeleton"><span></span><span></span><span></span></div></section>
+      </main>
+    </div>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/recharts/umd/Recharts.min.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
