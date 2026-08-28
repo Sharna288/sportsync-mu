@@ -515,12 +515,6 @@
                           member.designation ||
                           '';
 
-                        /*
-                         * Photo priority:
-                         * 1. Cloudinary / uploaded photo URL
-                         * 2. Existing member.image
-                         * 3. Local member image
-                         */
                         const photoUrl =
                           member.photo &&
                           member.photo.url
@@ -534,7 +528,6 @@
                         return `
                           <article class="member-card">
                             <div class="avatar">
-
                               <img
                                 src="${photoUrl}"
                                 alt="${name}"
@@ -566,7 +559,6 @@
                                   .charAt(0)
                                   .toUpperCase()}
                               </span>
-
                             </div>
 
                             <h3>${name}</h3>

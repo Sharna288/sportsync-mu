@@ -1249,3 +1249,57 @@ footer > p {
   .sport-grid { grid-template-columns: 1fr 1fr; }
   .achievement-grid { grid-template-columns: 1fr; }
 }
+
+
+.member-card .avatar {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  width: 150px;
+  height: 150px;
+}
+
+/* Full poster image */
+.member-card .member-poster-photo {
+  position: absolute;
+
+  /*
+   * Zoom the poster so that the circular
+   * portrait inside the poster becomes visible.
+   */
+  width: 214%;
+  height: 214%;
+
+  max-width: none;
+
+  object-fit: cover;
+
+  /*
+   * Horizontal position
+   */
+  left: -54%;
+
+  /*
+   * Vertical position
+   * Adjust this if necessary.
+   */
+  top: -76%;
+
+  border-radius: 0;
+
+  display: block;
+}
+
+/* Fallback if photo is missing */
+.member-card .member-photo-fallback {
+  display: none;
+
+  position: absolute;
+  inset: 0;
+
+  align-items: center;
+  justify-content: center;
+
+  font-size: 43px;
+  font-weight: 702;
+}
