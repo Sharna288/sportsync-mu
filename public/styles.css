@@ -852,6 +852,34 @@ a {
   display: none; 
 }
 
+/* React Specific Filter Buttons inside Gallery */
+.gallery-filters {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.react-filter-btn {
+  padding: 8px 18px;
+  border: 1px solid rgba(207, 221, 244, .35);
+  background: #17345f;
+  color: var(--white);
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  transition: all var(--transition-fast);
+}
+
+.react-filter-btn.active,
+.react-filter-btn:hover {
+  background-color: var(--blue);
+  color: #ffffff;
+  border-color: var(--blue);
+}
+
 /* Committee Section */
 .committee-section { 
   padding-bottom: 55px; 
@@ -1305,9 +1333,8 @@ footer > p {
 
 .club-guide-answer:not(:empty) { 
   padding: 11px; 
-  border-radius: 999px; 
+  border-radius: 9px; 
   background: #eef5ff; 
-  border-radius: 9px;
 }
 
 /* User Profile & Portal */
@@ -1547,7 +1574,7 @@ footer > p {
     right: 0; 
     left: 0; 
     display: none; 
-    padding: 9px 17px 14px; 
+    padding: 99px 17px 14px; 
     border-top: 1px solid rgba(255,255,255,.12); 
     background: var(--navy); 
     box-shadow: 0 10px 15px rgba(3,13,30,.15); 

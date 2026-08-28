@@ -9,6 +9,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
+
+    <!-- React, ReactDOM & Babel CDN for embedded React Component -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
   </head>
   <body>
     <header class="header" id="top">
@@ -134,23 +139,9 @@
         </div>
       </section>
 
+      <!-- React Gallery Container Section -->
       <section class="content-section gallery-section" id="gallery" aria-labelledby="gallery-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">THE HIGHLIGHT REEL</p>
-            <h2 id="gallery-title">Club Gallery</h2>
-          </div>
-          <p class="section-note">Moments from the fields, courts, and sidelines.</p>
-        </div>
-        <div class="gallery-controls">
-          <label class="gallery-search" for="gallery-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg><input id="gallery-search" type="search" placeholder="Search gallery" /></label>
-          <select id="gallery-category" aria-label="Filter gallery category"><option value="">All categories</option><option>Cricket</option><option>Football</option><option>Futsal</option><option>Basketball</option><option>Badminton</option></select>
-        </div>
-        <div class="gallery-grid" id="gallery-grid">
-          <article class="gallery-card" data-category="Football"><img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=80" alt="Football match on a university field" /><div><span>FOOTBALL</span><h3>League Day</h3><p>18 August 2026</p></div></article>
-          <article class="gallery-card" data-category="Cricket"><img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=900&q=80" alt="Cricket match in progress" /><div><span>CRICKET</span><h3>Campus Cricket</h3><p>12 July 2026</p></div></article>
-          <article class="gallery-card" data-category="Basketball"><img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80" alt="Basketball players on court" /><div><span>BASKETBALL</span><h3>MU Court Session</h3><p>03 July 2026</p></div></article>
-        </div>
+        <div id="react-gallery-root"></div>
       </section>
 
       <section class="content-section committee-section" id="committee" aria-labelledby="committee-title">
@@ -163,7 +154,7 @@
         </div>
         
         <div class="committee-grid" id="committee-grid">
-          <p style="text-align: center; width: 100%; grid-column: 1 / -1;">Loading committee members...</p>
+          <p style="text-align: center; width: 100%; grid-column: 1 / -1; color: var(--muted);">Loading committee members...</p>
         </div>
       </section>
 
@@ -241,6 +232,9 @@
     
     <script src="app.js"></script>
 
+    <!-- React Gallery Component Script -->
+    <script type="text/babel" src="gallery-component.js"></script>
+
     <script>
       async function loadCommitteeMembers() {
         const grid = document.getElementById('committee-grid');
@@ -262,11 +256,11 @@
               `;
             }).join('');
           } else {
-            grid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1;">No committee members found.</p>';
+            grid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: var(--muted);">No committee members found.</p>';
           }
         } catch (error) {
           console.error('Error fetching committee members:', error);
-          grid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: red;">Failed to load committee members.</p>';
+          grid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; color: #ff6b6b;">Failed to load committee members.</p>';
         }
       }
 
