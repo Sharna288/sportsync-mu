@@ -325,6 +325,192 @@
       <p>© 2026 SportsSync MU. All rights reserved.</p>
     </footer>
 
+    <div
+      class="modal"
+      id="authModal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card">
+        <button class="modal-close" aria-label="Close dialog" data-close-modal>
+          ×
+        </button>
+        <p class="section-kicker">SPORTSSYNC MU</p>
+        <h2 id="modalTitle">Welcome to the team.</h2>
+        <p class="modal-description" id="auth-description">
+          Sign in to manage your events, registrations, and club updates.
+        </p>
+
+        <form id="authForm" novalidate>
+          <label>
+            Email address
+            <input
+              required
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@metrouni.edu.bd"
+            />
+          </label>
+          <label>
+            Password
+            <input
+              required
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              minlength="8"
+            />
+          </label>
+          <button class="button" type="submit">
+            Continue <span>→</span>
+          </button>
+        </form>
+
+        <form
+          id="memberRegistrationForm"
+          class="member-registration-form"
+          enctype="multipart/form-data"
+          novalidate
+        >
+          <div class="form-grid">
+            <label>
+              Full name
+              <input
+                required
+                name="name"
+                type="text"
+                autocomplete="name"
+                placeholder="Your full name"
+              />
+            </label>
+            <label>
+              Email address
+              <input
+                required
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@metrouni.edu.bd"
+              />
+            </label>
+            <label>
+              Password
+              <input
+                required
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                placeholder="At least 8 characters"
+              />
+            </label>
+            <label>
+              Profile photo
+              <input required name="profilePhoto" type="file" accept="image/*" />
+            </label>
+            <label>
+              Phone number
+              <input
+                required
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                placeholder="+880 1XXX-XXXXXX"
+              />
+            </label>
+            <label>
+              Student ID
+              <input required name="studentId" type="text" placeholder="232-115-000" />
+            </label>
+            <label>
+              Department
+              <input
+                required
+                name="department"
+                type="text"
+                placeholder="Computer Science & Engineering"
+              />
+            </label>
+            <label>
+              Batch
+              <input required name="batch" type="text" placeholder="59" />
+            </label>
+            <label>
+              Session
+              <input required name="session" type="text" placeholder="2023–24" />
+            </label>
+            <label>
+              Gender <small>(optional)</small>
+              <select name="gender">
+                <option value="">Prefer not to say</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Non-binary</option>
+              </select>
+            </label>
+          </div>
+          <button class="button" type="submit">
+            Submit for approval <span>→</span>
+          </button>
+        </form>
+
+        <p class="modal-switch" id="auth-switch">
+          New to SportsSync?
+          <button class="join-trigger" type="button">Create an account</button>
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="modal"
+      id="registerModal"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="registerTitle"
+    >
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card">
+        <button class="modal-close" aria-label="Close dialog" data-close-modal>
+          ×
+        </button>
+        <p class="section-kicker">EVENT REGISTRATION</p>
+        <h2 id="registerTitle">Save your spot.</h2>
+        <p class="modal-description">
+          You’re registering for <strong id="selectedEvent">this event</strong>.
+          We’ll confirm your spot by email.
+        </p>
+        <form id="registerForm">
+          <label>
+            Full name
+            <input required name="name" type="text" placeholder="Your full name" />
+          </label>
+          <label>
+            Student ID
+            <input required name="id" type="text" pattern="[0-9-]+" placeholder="232-115-000" />
+          </label>
+          <label>
+            Sport category
+            <select name="category">
+              <option>Individual participant</option>
+              <option>Team participant</option>
+              <option>Volunteer</option>
+            </select>
+          </label>
+          <button class="button" type="submit">
+            Confirm Registration <span>→</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+
     <script src="app.js"></script>
     <script src="gallery-component.js"></script>
 
@@ -516,14 +702,13 @@
                           '';
 
                         const photoUrl =
-                          member.photo &&
-                          member.photo.url
+                          member.photo && member.photo.url
                             ? member.photo.url
                             : member.image
-                            ? member.image
-                            : `/images/members/${encodeURIComponent(
-                                name.trim()
-                              )}.jpeg`;
+                              ? member.image
+                              : `/images/members/${encodeURIComponent(
+                                  name.trim()
+                                )}.jpeg`;
 
                         return `
                           <article class="member-card">
@@ -532,32 +717,15 @@
                                 src="${photoUrl}"
                                 alt="${name}"
                                 class="member-poster-photo"
-                                style="
-                                  width:100%;
-                                  height:100%;
-                                  border-radius:50%;
-                                  object-fit:cover;
-                                "
                                 onerror="
                                   this.style.display='none';
-                                  this.nextElementSibling.style.display='flex';
+                                  const fallback = this.nextElementSibling;
+                                  if (fallback) fallback.style.display = 'flex';
                                 "
                               />
 
-                              <span
-                                class="member-photo-fallback"
-                                style="
-                                  display:none;
-                                  align-items:center;
-                                  justify-content:center;
-                                  width:100%;
-                                  height:100%;
-                                  border-radius:50%;
-                                "
-                              >
-                                ${name
-                                  .charAt(0)
-                                  .toUpperCase()}
+                              <span class="member-photo-fallback">
+                                ${name.charAt(0).toUpperCase()}
                               </span>
                             </div>
 
