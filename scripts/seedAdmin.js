@@ -1,7 +1,7 @@
 require('dotenv').config();
 const { connectDatabase } = require('../server/config/database');
 const { ensureInitialAdmin } = require('../server/utils/bootstrapAdmin');
-S
+
 async function seedAdmin() {
   await connectDatabase();
   const admin = await ensureInitialAdmin();
