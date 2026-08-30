@@ -19,6 +19,12 @@ The system combines a public-facing member experience with a protected administr
 
 SportsSync MU aims to make sports-club management more organized, accessible, secure, and efficient while increasing student participation in university sports activities.
 
+## 🌐 Live Demo
+
+- Production preview: https://sportsync-mu.vercel.app
+- Use the Vercel deployment URL above for the public club portal and admin dashboard preview.
+- If a custom domain is configured later, replace this URL with the production domain in the docs and deployment notes.
+
 ---
 
 ## 🎯 Problem Statement

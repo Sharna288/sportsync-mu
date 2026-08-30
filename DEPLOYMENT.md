@@ -4,6 +4,12 @@ SportsSync MU is ready to deploy as a single Node.js web service. The included
 `render.yaml` is a Render Blueprint and sets the build command, start command,
 health check, and the production environment-variable placeholders.
 
+## Current live preview
+
+- Vercel project: https://sportsync-mu.vercel.app
+- Use this URL as the public preview for the SportsSync MU portal while the project is deployed.
+- If a custom Vercel domain is configured later, update this URL to the custom domain in the docs and in any external project references.
+
 ## Render
 
 1. Create a GitHub repository and push this project to it.
@@ -41,6 +47,7 @@ Vercel's Express detection.
    - `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`
 4. Deploy. The application automatically creates the initial administrator
    during its first database connection.
+5. After the Vercel project is live, update the public URL in this document and in the project README if the assigned domain differs from the default preview link.
 
 Use Cloudinary on Vercel. Vercel Functions do not keep uploaded files on a
 permanent disk.
