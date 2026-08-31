@@ -59,7 +59,10 @@ async function seedClubContent() {
   const events = [
     ['Inter-Department Cricket Tournament', 'Show your skills and play for your department in the biggest tournament of the semester.', '2026-08-18', 'Cricket'],
     ['MU Football League 2026', 'Bring your team together for a season of competitive matches, pride, and campus glory.', '2026-08-28', 'Football'],
-    ["Freshers' Futsal Cup", 'New to MU? Meet teammates, make memories, and kick off your university sports journey.', '2026-09-05', 'Futsal']
+    ["Freshers' Futsal Cup", 'New to MU? Meet teammates, make memories, and kick off your university sports journey.', '2026-09-05', 'Futsal'],
+    ['Women’s Football Friendly', 'A friendly showcase encouraging wider student participation and competitive spirit.', '2026-09-12', 'Football'],
+    ['Annual Indoor Badminton Championship', 'A fast-paced challenge for students looking to test precision, agility, and composure.', '2026-09-18', 'Badminton'],
+    ['Campus Sports Talent Hunt', 'A broad platform for students to discover and showcase their sporting potential.', '2026-09-26', 'Multi-sport']
   ];
   for (const [name, description, date, category] of events) {
     await Event.findOneAndUpdate({ name }, { name, description, date: new Date(date), category, status: 'Open', capacity: 100 }, { upsert: true, new: true, setDefaultsOnInsert: true });
@@ -67,14 +70,18 @@ async function seedClubContent() {
   const notices = [
     ['Football League fixture has been announced', 'Please review the official schedule before your first match and coordinate with your captain.', 'Event Update'],
     ['Call for student sports volunteers', 'Help make the Inter-Department Cricket Tournament a smooth and memorable experience.', 'Club Update'],
-    ['MU wins at Sylhet University Games', 'Congratulations to every athlete who represented Metropolitan University with pride.', 'Achievement']
+    ['MU wins at Sylhet University Games', 'Congratulations to every athlete who represented Metropolitan University with pride.', 'Achievement'],
+    ['Registration for badminton trials is open', 'Interested students can submit their details and attend the selection session this week.', 'Tryout'],
+    ['New club membership briefing session', 'All new members are encouraged to attend the information session for training and event participation.', 'Club Update']
   ];
   for (const [title, text, category] of notices) {
     await Notice.findOneAndUpdate({ title }, { title, text, category }, { upsert: true, new: true, setDefaultsOnInsert: true });
   }
   const achievements = [
     ['MU wins at Sylhet University Games', 'Our student-athletes represented Metropolitan University with determination and teamwork.', 'Multi-sport', 'University Games', '2026-07-30'],
-    ['Inter-Department Cricket Champions', 'A memorable season of discipline, teamwork, and competitive cricket.', 'Cricket', 'Campus Championship', '2026-06-18']
+    ['Inter-Department Cricket Champions', 'A memorable season of discipline, teamwork, and competitive cricket.', 'Cricket', 'Campus Championship', '2026-06-18'],
+    ['Women’s Football Initiative Celebrated', 'The club organized a successful friendly football exhibition promoting participation and unity.', 'Football', 'Campus Initiative', '2026-08-10'],
+    ['Badminton Excellence Week Highlights', 'Students demonstrated high-level skill and sportsmanship across the annual tournament.', 'Badminton', 'Club Showcase', '2026-08-12']
   ];
   for (const [title, summary, sport, awardLevel, achievedOn] of achievements) {
     await Achievement.findOneAndUpdate({ title }, { title, summary, sport, awardLevel, achievedOn: new Date(achievedOn) }, { upsert: true, new: true, setDefaultsOnInsert: true });
