@@ -27,7 +27,17 @@ async function createCommitteeMember(request, response) {
 async function updateCommitteeMember(request, response) {
   const member = await CommitteeMember.findById(request.params.id);
   if (!member) return response.status(404).json({ message: 'Committee member not found.' });
-  Object.assign(member, request.body);
+
+  const allowedFields = ['category', 'fullName', 'position', 'department', 'studentId', 'phoneNumber', 'email', 'facebookLink', 'linkedInLink', 'shortBio', 'sortOrder'];
+  allowedFields.forEach((field) => {
+    if (request.body[field] === undefined) return;
+    member[field] = field === 'sortOrder' ? Number(request.body[field]) : request.body[field];
+  });
+
+  if (request.body.category && !['Patrons', 'Advisors', 'Executive Committee'].includes(request.body.category)) {
+    return response.status(400).json({ message: 'Invalid committee category.' });
+  }
+
   if (request.file) member.photo = await uploadBuffer(request.file.buffer, 'sportsync-mu/committee', request.file.mimetype);
   await member.save();
   await writeActivity(request.user._id, 'Committee member updated', 'CommitteeMember', member._id, member.fullName);

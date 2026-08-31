@@ -150,9 +150,12 @@
   }
 
   function committeeForm(member = {}) {
+    const categories = ['Patrons', 'Advisors', 'Executive Committee'];
+    const selectedCategory = member.category || 'Executive Committee';
     return `<form id="committeeForm" class="admin-form" enctype="multipart/form-data" data-id="${member._id || ''}">
       <h2>${member._id ? 'Edit member' : 'Add executive member'}</h2>
       <label>Photo<input name="photo" type="file" accept="image/*" ${member._id ? '' : 'required'} /></label>
+      <label>Category<select name="category" required>${categories.map((category) => `<option value="${category}" ${selectedCategory === category ? 'selected' : ''}>${category}</option>`).join('')}</select></label>
       <label>Full name<input name="fullName" required value="${escapeHtml(member.fullName || '')}" /></label>
       <label>Position<input name="position" required value="${escapeHtml(member.position || '')}" /></label>
       <div class="form-grid"><label>Department<input name="department" required value="${escapeHtml(member.department || '')}" /></label><label>Student ID<input name="studentId" required value="${escapeHtml(member.studentId || '')}" /></label><label>Phone number<input name="phoneNumber" required value="${escapeHtml(member.phoneNumber || '')}" /></label><label>Email<input name="email" type="email" required value="${escapeHtml(member.email || '')}" /></label></div>
