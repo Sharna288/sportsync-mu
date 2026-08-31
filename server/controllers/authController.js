@@ -33,30 +33,42 @@ async function register(request, response) {
 }
 
 async function login(request, response) {
-  const { email, password } = request.body;
-  const user = await User.findOne({ email: String(email || '').toLowerCase() }).select('+password');
-  if (!user || !(await bcrypt.compare(password || '', user.password))) {
-    return response.status(401).json({ message: 'Invalid email or password.' });
-  }
-  if (user.status !== 'Approved' && user.role !== 'admin') {
-    return response.status(403).json({ message: `Your membership is ${user.status.toLowerCase()}. Only approved members can log in.` });
-  }
+  try {
+    const { email, password } = request.body;
 
-  const parser = new UAParser(request.get('user-agent'));
-  const result = parser.getResult();
-  const browser = [result.browser.name, result.browser.version].filter(Boolean).join(' ');
-  const device = result.device.model || result.device.type || 'Desktop';
-  const operatingSystem = [result.os.name, result.os.version].filter(Boolean).join(' ');
-  const loginTime = new Date();
-  await LoginHistory.create({
-    user: user._id, userName: user.name, email: user.email, studentId: user.studentId, loginTime,
-    ipAddress: request.ip, browser, device, operatingSystem
-  });
-  user.lastLoginAt = loginTime;
-  await user.save();
-  const safeUser = user.toObject();
-  delete safeUser.password;
-  response.json({ token: createToken(user), user: safeUser });
+    if (!email || !password) {
+      return response.status(400).json({ message: 'Email and password are required.' });
+    }
+
+    const user = await User.findOne({ email: String(email || '').toLowerCase() }).select('+password');
+    if (!user || !(await bcrypt.compare(password || '', user.password))) {
+      return response.status(401).json({ message: 'Invalid email or password.' });
+    }
+    if (user.status !== 'Approved' && user.role !== 'admin') {
+      return response.status(403).json({ message: `Your membership is ${user.status.toLowerCase()}. Only approved members can log in.` });
+    }
+
+    const parser = new UAParser(request.get('user-agent'));
+    const result = parser.getResult();
+    const browser = [result.browser.name, result.browser.version].filter(Boolean).join(' ');
+    const device = result.device.model || result.device.type || 'Desktop';
+    const operatingSystem = [result.os.name, result.os.version].filter(Boolean).join(' ');
+    const loginTime = new Date();
+    await LoginHistory.create({
+      user: user._id, userName: user.name, email: user.email, studentId: user.studentId, loginTime,
+      ipAddress: request.ip, browser, device, operatingSystem
+    });
+    user.lastLoginAt = loginTime;
+    await user.save();
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    response.json({ token: createToken(user), user: safeUser });
+  } catch (error) {
+    if (error.name === 'MongooseError' || error.message.includes('timeout')) {
+      return response.status(503).json({ message: 'Database connection failed. Please try again later.' });
+    }
+    throw error;
+  }
 }
 
 async function getCurrentUser(request, response) {

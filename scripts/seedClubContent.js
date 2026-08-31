@@ -7,7 +7,6 @@ const Achievement = require('../server/models/Achievement');
 
 async function seedClubContent() {
   await connectDatabase();
-  await CommitteeMember.deleteMany({});
   const committee = [
     ['Dr. Toqfique Rahman Chowdhury', 'Chief Patron', 'Administration', 'PATRON-01', '+880 1700-000000', 'patron1@metrouni.edu.bd', 'Founding patron of the club and strong supporter of student sports.', 'Patrons'],
     ['Tanwir M. O. Rahman Chowdhury', 'Patron', 'Administration', 'PATRON-02', '+880 1800-000000', 'patron2@metrouni.edu.bd', 'Campus sports advocate and generous patron of the club.', 'Patrons'],
@@ -54,7 +53,21 @@ async function seedClubContent() {
   ];
   for (let index = 0; index < committee.length; index += 1) {
     const [fullName, position, department, studentId, phoneNumber, email, shortBio, category] = committee[index];
-    await CommitteeMember.findOneAndUpdate({ studentId }, { fullName, position, department, studentId, phoneNumber, email, shortBio, category, sortOrder: index }, { upsert: true, new: true, setDefaultsOnInsert: true });
+    const existing = await CommitteeMember.findOne({ studentId });
+    if (!existing) {
+      await CommitteeMember.create({ fullName, position, department, studentId, phoneNumber, email, shortBio, category, sortOrder: index });
+      continue;
+    }
+
+    const values = { fullName, position, department, phoneNumber, email, shortBio, category, sortOrder: index };
+    let changed = false;
+    Object.entries(values).forEach(([field, value]) => {
+      if (existing[field] === undefined || existing[field] === null || existing[field] === '') {
+        existing[field] = value;
+        changed = true;
+      }
+    });
+    if (changed) await existing.save();
   }
   const events = [
     ['Inter-Department Cricket Tournament', 'Show your skills and play for your department in the biggest tournament of the semester.', '2026-08-18', 'Cricket'],

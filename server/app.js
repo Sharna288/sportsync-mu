@@ -5,6 +5,7 @@ const authRoutes = require('./routes/authRoutes');
 const clubRoutes = require('./routes/clubRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const memberRoutes = require('./routes/memberRoutes'); 
+const { connectDatabase } = require('./config/database');
 const assistantController = require('./controllers/assistantController');
 const { asyncHandler } = require('./middleware/asyncHandler');
 const { notFoundHandler, errorHandler } = require('./middleware/errors');
@@ -18,6 +19,10 @@ function createApp() {
   app.use(express.urlencoded({ extended: true }));
 
   app.get('/api/health', (_request, response) => response.json({ status: 'ok' }));
+  app.use('/api', asyncHandler(async (_request, _response, next) => {
+    await connectDatabase();
+    next();
+  }));
   app.use('/api/auth', authRoutes);
   app.post('/api/assistant', asyncHandler(assistantController.clubAssistant));
   app.use('/api/members', memberRoutes); 
