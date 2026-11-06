@@ -27,6 +27,19 @@
     const parsed = value ? new Date(value) : null;
     return parsed && !Number.isNaN(parsed.valueOf()) ? parsed.toISOString().slice(0, 10) : '';
   }
+  function dateTimeInput(value) {
+    const parsed = value ? new Date(value) : null;
+    if (!parsed || Number.isNaN(parsed.valueOf())) return '';
+    const pad = (part) => String(part).padStart(2, '0');
+    return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+  }
+  function normalizeEventDateTimes(formData) {
+    ['date', 'endDate'].forEach((field) => {
+      const value = formData.get(field);
+      if (value) formData.set(field, new Date(value).toISOString());
+    });
+    return formData;
+  }
   function emptyState(message) { return `<p class="muted-copy">${escapeHtml(message)}</p>`; }
   function formatImage(url, label) {
     return url
@@ -107,15 +120,19 @@
       <td>${escapeHtml(user.name)}<br /><small>${escapeHtml(user.email)}</small></td>
       <td>${escapeHtml(user.studentId)}</td><td>${escapeHtml(user.department)}</td><td>${escapeHtml(user.phone)}</td>
       <td>${date(user.joinedAt)}</td><td>${statusPill(user.status)}</td>
+      <td><select aria-label="Role for ${escapeHtml(user.name)}" data-member-role="${user._id}">
+        <option value="member"${user.role === 'member' ? ' selected' : ''}>Student / Member</option>
+        <option value="teacher"${user.role === 'teacher' ? ' selected' : ''}>Teacher / Organizer</option>
+      </select></td>
       <td><div class="table-actions">
-        ${user.status !== 'Approved' ? `<button data-member-id="${user._id}" data-member-status="Approved">Approve</button>` : ''}
-        ${user.status !== 'Rejected' ? `<button class="danger" data-member-id="${user._id}" data-member-status="Rejected">Reject</button>` : ''}
+        ${user.role === 'member' && user.status !== 'Approved' ? `<button data-member-id="${user._id}" data-member-status="Approved">Approve</button>` : ''}
+        ${user.role === 'member' && user.status !== 'Rejected' ? `<button class="danger" data-member-id="${user._id}" data-member-status="Rejected">Reject</button>` : ''}
       </div></td>
     </tr>`;
   }
   async function showMembers() {
     const { users } = await request('/admin/users');
-    viewRoot.innerHTML = `<section class="data-panel"><div class="view-toolbar"><h2>Member accounts</h2><input id="memberSearch" type="search" placeholder="Search name, ID, or department" /></div><div class="table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Student ID</th><th>Department</th><th>Contact</th><th>Registered</th><th>Status</th><th>Action</th></tr></thead><tbody id="membersTable">${users.map(memberRow).join('')}</tbody></table></div></section>`;
+    viewRoot.innerHTML = `<section class="data-panel"><div class="view-toolbar"><h2>Members and organizers</h2><input id="memberSearch" type="search" placeholder="Search name, ID, or department" /></div><div class="table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Student ID</th><th>Department</th><th>Contact</th><th>Registered</th><th>Status</th><th>Role</th><th>Action</th></tr></thead><tbody id="membersTable">${users.map(memberRow).join('')}</tbody></table></div></section>`;
     document.querySelector('#memberSearch').addEventListener('input', (event) => {
       const query = event.target.value.toLowerCase();
       document.querySelectorAll('#membersTable tr').forEach((row) => { row.hidden = !row.textContent.toLowerCase().includes(query); });
@@ -129,14 +146,26 @@
         showMembers();
       } catch (error) { showToast(error.message); }
     }));
+    viewRoot.querySelectorAll('[data-member-role]').forEach((select) => select.addEventListener('change', async () => {
+      try {
+        await request(`/admin/users/${select.dataset.memberRole}/role`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: select.value })
+        });
+        showToast('User role updated.');
+        showMembers();
+      } catch (error) {
+        showToast(error.message);
+        showMembers();
+      }
+    }));
   }
 
   function registrationSelect(field, values, selected, id) {
-    return `<select aria-label="${field}" data-registration-id="${id}" data-registration-field="${field}">${values.map((value) => `<option${value === selected ? ' selected' : ''}>${value}</option>`).join('')}</select>`;
+    return `<select aria-label="${field}" data-registration-id="${id}" data-registration-field="${field}">${values.map((value) => `<option${value === selected ? ' selected' : ''}${value === 'Waitlisted' && value !== selected ? ' disabled' : ''}>${value}</option>`).join('')}</select>`;
   }
   async function showRegistrations() {
     const { registrations } = await request('/registrations?limit=100');
-    viewRoot.innerHTML = `<section class="data-panel"><div class="view-toolbar"><h2>Event registrations</h2><button class="tiny-button" data-export="registrations">Export Excel</button></div><div class="table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Student ID</th><th>Department</th><th>Phone</th><th>Event</th><th>Registered</th><th>Registration</th><th>Participation</th></tr></thead><tbody>${registrations.map((item) => `<tr><td>${escapeHtml(item.studentName)}</td><td>${escapeHtml(item.studentId)}</td><td>${escapeHtml(item.department)}</td><td>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.eventName)}</td><td>${date(item.registrationDate)}</td><td>${registrationSelect('registrationStatus', ['Pending', 'Confirmed', 'Cancelled'], item.registrationStatus, item._id)}</td><td>${registrationSelect('participationStatus', ['Not marked', 'Participated', 'Absent'], item.participationStatus, item._id)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    viewRoot.innerHTML = `<section class="data-panel"><div class="view-toolbar"><h2>Event registrations</h2>${session.user.role === 'admin' ? '<button class="tiny-button" data-export="registrations">Export Excel</button>' : ''}</div><div class="table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>Student ID</th><th>Department</th><th>Phone</th><th>Event</th><th>Registered</th><th>Registration</th><th>Participation</th></tr></thead><tbody>${registrations.map((item) => `<tr><td>${escapeHtml(item.studentName)}</td><td>${escapeHtml(item.studentId)}</td><td>${escapeHtml(item.department)}</td><td>${escapeHtml(item.phone)}</td><td>${escapeHtml(item.eventName)}</td><td>${date(item.registrationDate)}</td><td>${registrationSelect('registrationStatus', ['Pending', 'Confirmed', 'Waitlisted', 'Cancelled'], item.registrationStatus, item._id)}</td><td>${registrationSelect('participationStatus', ['Not marked', 'Participated', 'Absent'], item.participationStatus, item._id)}</td></tr>`).join('')}</tbody></table></div></section>`;
     viewRoot.querySelectorAll('[data-registration-id]').forEach((select) => select.addEventListener('change', async () => {
       try {
         await request(`/registrations/${select.dataset.registrationId}`, {
@@ -144,6 +173,7 @@
           body: JSON.stringify({ [select.dataset.registrationField]: select.value })
         });
         showToast('Registration updated.');
+        await showRegistrations();
       } catch (error) { showToast(error.message); showRegistrations(); }
     }));
     bindExportButtons();
@@ -195,21 +225,22 @@
       <h2>${item._id ? 'Edit event' : 'Create event'}</h2>
       <label>Event name<input name="name" required value="${escapeHtml(item.name || '')}" /></label>
       <label>Description<textarea name="description" required>${escapeHtml(item.description || '')}</textarea></label>
-      <div class="form-grid"><label>Date<input name="date" type="date" required value="${dateInput(item.date)}" /></label><label>End date<input name="endDate" type="date" value="${dateInput(item.endDate)}" /></label><label>Category<input name="category" required placeholder="Football" value="${escapeHtml(item.category || '')}" /></label><label>Capacity<input name="capacity" type="number" min="1" value="${escapeHtml(item.capacity || 100)}" /></label><label>Location<input name="location" value="${escapeHtml(item.location || '')}" /></label><label>Status<select name="status">${statuses.map((status) => `<option${(item.status || 'Open') === status ? ' selected' : ''}>${status}</option>`).join('')}</select></label></div>
+      <div class="form-grid"><label>Start date and time<input name="date" type="datetime-local" required value="${dateTimeInput(item.date)}" /></label><label>End date and time<input name="endDate" type="datetime-local" value="${dateTimeInput(item.endDate)}" /></label><label>Category<input name="category" required placeholder="Football" value="${escapeHtml(item.category || '')}" /></label><label>Capacity<input name="capacity" type="number" min="1" value="${escapeHtml(item.capacity || 100)}" /></label><label>Location<input name="location" value="${escapeHtml(item.location || '')}" /></label><label>Status<select name="status">${statuses.map((status) => `<option${(item.status || 'Open') === status ? ' selected' : ''}>${status}</option>`).join('')}</select></label></div>
       <label>Cover image <small>(optional)</small><input name="coverImage" type="file" accept="image/*" /></label>
       <div class="form-actions"><button class="button" type="submit">${item._id ? 'Save changes' : 'Create event'}</button>${item._id ? '<button class="button" type="button" data-cancel-edit>Cancel</button>' : ''}</div>
     </form>`;
   }
   async function showEventManager(editId) {
     const { events } = await request('/events');
-    const editing = events.find((event) => event._id === editId);
-    viewRoot.innerHTML = `<div class="admin-split">${eventForm(editing)}<section class="data-panel"><div class="view-toolbar"><h2>Events</h2><button class="tiny-button" data-export="events">Export Excel</button></div>${events.length ? events.map((event) => `<article class="committee-item">${formatImage(event.coverImage?.url, event.name)}<div><b>${escapeHtml(event.name)}</b><span>${escapeHtml(event.category)} · ${date(event.date)} · ${escapeHtml(event.status)}</span></div><div class="table-actions"><button class="neutral" data-edit-event="${event._id}">Edit</button><button class="danger" data-delete-event="${event._id}">Delete</button></div></article>`).join('') : emptyState('No events have been created yet.')}</section></div>`;
+    const manageableEvents = isTeacher ? events.filter((event) => String(event.createdBy) === String(session.user._id)) : events;
+    const editing = manageableEvents.find((event) => event._id === editId);
+    viewRoot.innerHTML = `<div class="admin-split">${eventForm(editing)}<section class="data-panel"><div class="view-toolbar"><h2>Events</h2>${!isTeacher ? '<button class="tiny-button" data-export="events">Export Excel</button>' : ''}</div>${manageableEvents.length ? manageableEvents.map((event) => `<article class="committee-item">${formatImage(event.coverImage?.url, event.name)}<div><b>${escapeHtml(event.name)}</b><span>${escapeHtml(event.category)} · ${date(event.date)} · ${escapeHtml(event.status)}</span></div><div class="table-actions"><button class="neutral" data-edit-event="${event._id}">Edit</button><button class="danger" data-delete-event="${event._id}">Delete</button></div></article>`).join('') : emptyState('No events have been created yet.')}</section></div>`;
     const form = document.querySelector('#eventForm');
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const id = form.dataset.id;
       try {
-        await request(`/events${id ? `/${id}` : ''}`, { method: id ? 'PATCH' : 'POST', body: formDataWithoutEmptyFile(form, 'coverImage') });
+        await request(`/events${id ? `/${id}` : ''}`, { method: id ? 'PATCH' : 'POST', body: normalizeEventDateTimes(formDataWithoutEmptyFile(form, 'coverImage')) });
         showToast(`Event ${id ? 'updated' : 'created'}.`);
         showEventManager();
       } catch (error) { showToast(error.message); }
@@ -374,9 +405,13 @@
     }
   }
 
-  if (!session?.token || session.user?.role !== 'admin') {
-    window.location.replace('index.html');
-    return;
+  if (!session?.token || !['admin', 'teacher'].includes(session.user?.role)) { window.location.replace('index.html'); return; }
+  const isTeacher = session.user.role === 'teacher';
+  if (isTeacher) {
+    document.querySelector('#dashboardRole').textContent = 'TEACHER / ORGANIZER';
+    document.querySelectorAll('#adminNav button').forEach((button) => {
+      button.hidden = !['events', 'registrations'].includes(button.dataset.view);
+    });
   }
   nameRoot.textContent = session.user.name;
   document.querySelector('#adminLogout').addEventListener('click', () => {
@@ -388,9 +423,9 @@
     changeView(button.dataset.view);
   }));
   request('/auth/me').then(({ user }) => {
-    if (user.role !== 'admin') throw new Error('Administrator access is required.');
+    if (!['admin', 'teacher'].includes(user.role)) throw new Error('Administrator or teacher access is required.');
     nameRoot.textContent = user.name;
-    changeView('dashboard');
+    changeView(isTeacher ? 'events' : 'dashboard');
   }).catch(() => {
     localStorage.removeItem(sessionKey);
     window.location.replace('index.html');

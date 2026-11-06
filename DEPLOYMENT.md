@@ -7,8 +7,14 @@ health check, and the production environment-variable placeholders.
 ## Current live preview
 
 - Vercel project: https://sportsync-mu.vercel.app
-- Use this URL as the public preview for the SportsSync MU portal while the project is deployed.
+- This URL is listed in the existing project documentation; verify it responds before presenting it as a live deployment.
 - If a custom Vercel domain is configured later, update this URL to the custom domain in the docs and in any external project references.
+
+## Event registration release requirements
+
+The transactional registration flow requires MongoDB Atlas or another replica-set/sharded MongoDB deployment. Back up an existing database, deploy the schema/code update, and run `npm run migrate:event-capacity` once before reopening registration. The migration initializes each event's reserved-seat counter from Pending and Confirmed registrations. Review [the environment and deployment guide](docs/ENVIRONMENT_AND_DEPLOYMENT.md) and run `npm test` before sharing the release.
+
+An optional `OPENAI_API_KEY` enables the club assistant's Responses API mode. Without it the built-in club guide remains available.
 
 ## Render
 

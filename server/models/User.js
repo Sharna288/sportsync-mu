@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true, minlength: 8, select: false },
-  role: { type: String, enum: ['member', 'admin'], default: 'member', index: true },
+  role: { type: String, enum: ['member', 'teacher', 'admin'], default: 'member', index: true },
   status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending', index: true },
   profilePhoto: { type: imageSchema, default: () => ({}) },
   phone: { type: String, required: true, trim: true, maxlength: 30 },

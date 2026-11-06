@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "SportsSync MU API",
+    "description": "Importable collection covering the Express API operations. Set baseUrl, role tokens, and resource ID variables before running protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "studentToken", "value": "" },
+    { "key": "teacherToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "eventId", "value": "" },
+    { "key": "registrationId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "committeeMemberId", "value": "" },
+    { "key": "noticeId", "value": "" },
+    { "key": "galleryId", "value": "" },
+    { "key": "achievementId", "value": "" },
+    { "key": "exportType", "value": "registrations" }
+  ],
+  "item": [
+    { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Authentication", "item": [
+      { "name": "Student registration (role ignored)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Example Student\",\n  \"email\": \"student@example.edu\",\n  \"password\": \"ChangeMe123\",\n  \"phone\": \"0123456789\",\n  \"studentId\": \"EXAMPLE-001\",\n  \"department\": \"CSE\",\n  \"batch\": \"62\",\n  \"session\": \"2025-26\",\n  \"role\": \"admin\"\n}" }, "url": "{{baseUrl}}/auth/register" } },
+      { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"student@example.edu\",\n  \"password\": \"ChangeMe123\"\n}" }, "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Current user", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "url": "{{baseUrl}}/auth/me" } }
+    ] },
+    { "name": "Events", "item": [
+      { "name": "List events", "request": { "method": "GET", "url": "{{baseUrl}}/events?status=Open" } },
+      { "name": "Create event (teacher or admin)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{teacherToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Interdepartment Cup\",\n  \"description\": \"Annual tournament\",\n  \"date\": \"2030-06-01T10:00:00.000Z\",\n  \"endDate\": \"2030-06-01T12:00:00.000Z\",\n  \"category\": \"Cricket\",\n  \"location\": \"University field\",\n  \"capacity\": 24,\n  \"status\": \"Open\"\n}" }, "url": "{{baseUrl}}/events" } },
+      { "name": "Register for event (approved student)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "url": "{{baseUrl}}/events/{{eventId}}/register" } },
+      { "name": "My registrations", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "url": "{{baseUrl}}/registrations/mine" } }
+    ] },
+    { "name": "Teacher / Admin review", "item": [
+      { "name": "Registrations for managed events", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{teacherToken}}", "type": "string" }] }, "url": "{{baseUrl}}/registrations?page=1&limit=20" } },
+      { "name": "Approve registration", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{teacherToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"registrationStatus\": \"Confirmed\"\n}" }, "url": "{{baseUrl}}/registrations/{{registrationId}}" } },
+      { "name": "Cancel registration / promote next waiter", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{teacherToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"registrationStatus\": \"Cancelled\"\n}" }, "url": "{{baseUrl}}/registrations/{{registrationId}}" } }
+    ] },
+    { "name": "Admin", "item": [
+      { "name": "Dashboard", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/dashboard" } },
+      { "name": "List students", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/users?status=Pending" } },
+      { "name": "Approve membership", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"Approved\"\n}" }, "url": "{{baseUrl}}/admin/users/{{userId}}/status" } },
+      { "name": "Assign teacher role", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"role\": \"teacher\"\n}" }, "url": "{{baseUrl}}/admin/users/{{userId}}/role" } },
+      { "name": "Login history", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/login-history" } },
+      { "name": "Activity log", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/activity-logs" } }
+    ] },
+    { "name": "Public club content", "item": [
+      { "name": "Committee", "request": { "method": "GET", "url": "{{baseUrl}}/committee" } },
+      { "name": "Notices", "request": { "method": "GET", "url": "{{baseUrl}}/notices" } },
+      { "name": "Gallery", "request": { "method": "GET", "url": "{{baseUrl}}/gallery" } },
+      { "name": "Achievements", "request": { "method": "GET", "url": "{{baseUrl}}/achievements" } }
+    ] },
+    { "name": "Additional API operations", "item": [
+      { "name": "Assistant", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"question\": \"What events are open for registration?\"\n}" }, "url": "{{baseUrl}}/assistant" } },
+      { "name": "Legacy members list", "request": { "method": "GET", "url": "{{baseUrl}}/members" } },
+      { "name": "Members health", "request": { "method": "GET", "url": "{{baseUrl}}/members/health" } },
+      { "name": "Update profile", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Example Student\",\n  \"phone\": \"0123456789\",\n  \"department\": \"CSE\",\n  \"batch\": \"62\",\n  \"session\": \"2025-26\"\n}" }, "url": "{{baseUrl}}/auth/profile" } },
+      { "name": "Change password", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"ChangeMe123\",\n  \"newPassword\": \"NewChangeMe123\"\n}" }, "url": "{{baseUrl}}/auth/change-password" } },
+      { "name": "Notifications", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "url": "{{baseUrl}}/auth/notifications" } },
+      { "name": "Mark notification as read", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }] }, "url": "{{baseUrl}}/auth/notifications/{{notificationId}}/read" } },
+      { "name": "Update event (owner teacher or admin)", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{teacherToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Interdepartment Cup\",\n  \"capacity\": 30\n}" }, "url": "{{baseUrl}}/events/{{eventId}}" } },
+      { "name": "Delete event (owner teacher or admin)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{teacherToken}}", "type": "string" }] }, "url": "{{baseUrl}}/events/{{eventId}}" } },
+      { "name": "Create committee member (admin)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Example Advisor\",\n  \"category\": \"Advisors\",\n  \"position\": \"Faculty Advisor\",\n  \"department\": \"CSE\",\n  \"studentId\": \"FAC-001\",\n  \"phoneNumber\": \"0123456789\",\n  \"email\": \"advisor@example.edu\"\n}" }, "url": "{{baseUrl}}/committee" } },
+      { "name": "Update committee member (admin)", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"position\": \"Senior Faculty Advisor\"\n}" }, "url": "{{baseUrl}}/committee/{{committeeMemberId}}" } },
+      { "name": "Delete committee member (admin)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/committee/{{committeeMemberId}}" } },
+      { "name": "Create notice (admin)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Sports Club Update\",\n  \"text\": \"Please check the updated event schedule.\",\n  \"category\": \"Club Update\"\n}" }, "url": "{{baseUrl}}/notices" } },
+      { "name": "Update notice (admin)", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"text\": \"The event schedule has been updated.\"\n}" }, "url": "{{baseUrl}}/notices/{{noticeId}}" } },
+      { "name": "Delete notice (admin)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/notices/{{noticeId}}" } },
+      { "name": "Create gallery item with images (admin)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "eventName", "value": "Interdepartment Cup", "type": "text" }, { "key": "eventDate", "value": "2030-06-01T10:00:00.000Z", "type": "text" }, { "key": "category", "value": "Cricket", "type": "text" }, { "key": "eventDescription", "value": "Tournament highlights", "type": "text" }, { "key": "images", "type": "file", "src": "" }] }, "url": "{{baseUrl}}/gallery" } },
+      { "name": "Update gallery item (admin)", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "body": { "mode": "formdata", "formdata": [{ "key": "eventName", "value": "Updated Interdepartment Cup", "type": "text" }, { "key": "images", "type": "file", "src": "" }] }, "url": "{{baseUrl}}/gallery/{{galleryId}}" } },
+      { "name": "Delete gallery item (admin)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/gallery/{{galleryId}}" } },
+      { "name": "Create achievement (admin)", "request": { "method": "POST", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"University Games Champions\",\n  \"summary\": \"The team won the annual university tournament.\",\n  \"sport\": \"Football\",\n  \"awardLevel\": \"University\"\n}" }, "url": "{{baseUrl}}/achievements" } },
+      { "name": "Update achievement (admin)", "request": { "method": "PATCH", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"awardLevel\": \"Regional\"\n}" }, "url": "{{baseUrl}}/achievements/{{achievementId}}" } },
+      { "name": "Delete achievement (admin)", "request": { "method": "DELETE", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/achievements/{{achievementId}}" } },
+      { "name": "Export data to Excel (admin; set exportType to users, members, registrations, logins, committee, events, notices, gallery, or achievements)", "request": { "method": "GET", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] }, "url": "{{baseUrl}}/admin/exports/{{exportType}}" } }
+    ] }
+  ]
+}

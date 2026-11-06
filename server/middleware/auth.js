@@ -25,4 +25,20 @@ function requireAdmin(request, response, next) {
   next();
 }
 
-module.exports = { requireAuth, requireAdmin };
+function requireRole(...roles) {
+  return (request, response, next) => {
+    if (!request.user || !roles.includes(request.user.role)) {
+      return response.status(403).json({ message: `This action requires one of these roles: ${roles.join(', ')}.` });
+    }
+    next();
+  };
+}
+
+function requireApprovedMember(request, response, next) {
+  if (request.user?.role === 'member' && request.user.status !== 'Approved') {
+    return response.status(403).json({ message: 'Membership approval is required for this action.' });
+  }
+  next();
+}
+
+module.exports = { requireAuth, requireAdmin, requireRole, requireApprovedMember };

@@ -63,7 +63,7 @@
     try {
       const [events, notifications] = await Promise.all([request('/registrations/mine').catch(() => ({ registrations: [] })), request('/auth/notifications')]);
       const eventRoot = document.querySelector('#registeredEvents');
-      eventRoot.innerHTML = events.registrations?.length ? events.registrations.map((item) => `<article class="history-row"><b>${escapeHtml(item.eventName)}</b><span>${new Date(item.registrationDate).toLocaleDateString()} · ${escapeHtml(item.participationStatus)}</span></article>`).join('') : '<p class="muted-copy">You have not registered for an event yet.</p>';
+      eventRoot.innerHTML = events.registrations?.length ? events.registrations.map((item) => `<article class="history-row"><b>${escapeHtml(item.eventName)}</b><span>${new Date(item.registrationDate).toLocaleDateString()} · Registration: ${escapeHtml(item.registrationStatus)} · Attendance: ${escapeHtml(item.participationStatus)}</span></article>`).join('') : '<p class="muted-copy">You have not registered for an event yet.</p>';
       const notificationRoot = document.querySelector('#notifications');
       notificationRoot.innerHTML = notifications.notifications.length ? notifications.notifications.map((item) => `<article class="history-row"><b>${escapeHtml(item.title)}</b><span>${escapeHtml(item.message)}</span></article>`).join('') : '<p class="muted-copy">No notifications yet.</p>';
     } catch (error) { showToast(error.message); }

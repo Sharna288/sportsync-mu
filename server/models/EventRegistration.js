@@ -9,10 +9,11 @@ const eventRegistrationSchema = new mongoose.Schema({
   phone: { type: String, required: true, trim: true },
   eventName: { type: String, required: true, trim: true },
   registrationDate: { type: Date, default: Date.now },
-  registrationStatus: { type: String, enum: ['Pending', 'Confirmed', 'Cancelled'], default: 'Confirmed' },
+  registrationStatus: { type: String, enum: ['Pending', 'Confirmed', 'Waitlisted', 'Cancelled'], default: 'Pending' },
   participationStatus: { type: String, enum: ['Not marked', 'Participated', 'Absent'], default: 'Not marked' }
 }, { timestamps: true });
 
 eventRegistrationSchema.index({ user: 1, event: 1 }, { unique: true });
+eventRegistrationSchema.index({ event: 1, registrationStatus: 1, createdAt: 1 });
 
 module.exports = mongoose.model('EventRegistration', eventRegistrationSchema);
