@@ -36,7 +36,7 @@ async function dashboard(request, response) {
 }
 
 async function listUsers(request, response) {
-  const query = { role: 'member' };
+  const query = { role: { $in: ['member', 'teacher'] } };
   if (request.query.status) query.status = request.query.status;
   if (request.query.search) query.$or = ['name', 'email', 'studentId', 'department'].map((field) => ({ [field]: { $regex: request.query.search, $options: 'i' } }));
   const users = await User.find(query).select('-password').sort({ joinedAt: -1 });
@@ -51,6 +51,17 @@ async function changeMemberStatus(request, response) {
   const approved = status === 'Approved';
   await notifyMember(user._id, 'approval', approved ? 'Membership approved' : 'Membership update', approved ? 'Your SportsSync MU membership has been approved. You can now log in.' : 'Your membership application was not approved. Please contact the club for details.');
   await writeActivity(request.user._id, approved ? 'Member approved' : 'Member rejected', 'User', user._id, user.name);
+  response.json({ user });
+}
+
+async function changeUserRole(request, response) {
+  const { role } = request.body;
+  if (!['member', 'teacher', 'admin'].includes(role)) {
+    return response.status(400).json({ message: 'Role must be member, teacher, or admin.' });
+  }
+  const user = await User.findByIdAndUpdate(request.params.id, { role }, { new: true, runValidators: true }).select('-password');
+  if (!user) return response.status(404).json({ message: 'User not found.' });
+  await writeActivity(request.user._id, 'User role changed', 'User', user._id, `${user.name}: ${role}`);
   response.json({ user });
 }
 
@@ -81,4 +92,4 @@ async function exportData(request, response) {
   await sendExcel(response, request.params.type, await source());
 }
 
-module.exports = { dashboard, listUsers, changeMemberStatus, loginHistory, activityLogs, exportData };
+module.exports = { dashboard, listUsers, changeMemberStatus, changeUserRole, loginHistory, activityLogs, exportData };

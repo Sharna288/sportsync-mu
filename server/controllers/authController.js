@@ -44,7 +44,7 @@ async function login(request, response) {
     if (!user || !(await bcrypt.compare(password || '', user.password))) {
       return response.status(401).json({ message: 'Invalid email or password.' });
     }
-    if (user.status !== 'Approved' && user.role !== 'admin') {
+    if (user.status !== 'Approved' && !['admin', 'teacher'].includes(user.role)) {
       return response.status(403).json({ message: `Your membership is ${user.status.toLowerCase()}. Only approved members can log in.` });
     }
 

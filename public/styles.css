@@ -410,6 +410,61 @@ a {
   gap: 18px; 
 }
 
+.event-grid[hidden], .event-more-actions[hidden], .previous-events[hidden] {
+  display: none;
+}
+
+.event-more-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.event-more-button {
+  padding: 10px 18px;
+  border: 1px solid rgba(169, 199, 255, .55);
+  border-radius: 8px;
+  color: #dce8ff;
+  cursor: pointer;
+  background: rgba(255, 255, 255, .06);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.event-more-button:hover {
+  background: rgba(255, 255, 255, .12);
+}
+
+.previous-events {
+  margin-top: 28px;
+  border-top: 1px solid rgba(185, 205, 237, .2);
+  padding-top: 18px;
+}
+
+.previous-events summary {
+  width: fit-content;
+  color: #c7d7f0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.previous-events[open] .event-grid {
+  margin-top: 18px;
+}
+
+.event-empty {
+  color: #c7d7f0;
+}
+
+.event-card .event-ended {
+  margin-top: auto;
+  padding-top: 12px;
+  color: #6f7d91;
+  font-weight: 700;
+}
+
 .event-card, .member-card, .notice-card { 
   background: var(--white); 
   box-shadow: var(--shadow); 
@@ -1179,11 +1234,13 @@ footer > p {
 }
 
 .category-folder-card {
+  width: 100%;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(181, 209, 247, 0.2);
   border-radius: 14px;
   padding: 35px 20px;
   text-align: center;
+  color: inherit;
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -1192,6 +1249,16 @@ footer > p {
   background: var(--blue);
   border-color: var(--blue);
   transform: translateY(-5px);
+}
+
+.category-folder-card:focus-visible {
+  outline: 2px solid #a9c8ff;
+  outline-offset: 3px;
+}
+
+.committee-category-title {
+  margin: 20px 0 15px;
+  color: white;
 }
 
 .folder-icon {
@@ -1288,3 +1355,4 @@ footer > p {
   font-size: 42px;
   font-weight: 800;
 }
+.event-capacity { margin: 0.5rem 0; color: var(--muted, #667085); font-size: 0.875rem; }

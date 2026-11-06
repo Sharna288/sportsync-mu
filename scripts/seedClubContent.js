@@ -1,4 +1,5 @@
 require('dotenv').config();
+const mongoose = require('mongoose');
 const { connectDatabase } = require('../server/config/database');
 const CommitteeMember = require('../server/models/CommitteeMember');
 const Event = require('../server/models/Event');
@@ -100,7 +101,19 @@ async function seedClubContent() {
     await Achievement.findOneAndUpdate({ title }, { title, summary, sport, awardLevel, achievedOn: new Date(achievedOn) }, { upsert: true, new: true, setDefaultsOnInsert: true });
   }
   console.log('Sample club content is ready.');
-  process.exit(0);
 }
 
-seedClubContent().catch((error) => { console.error(error); process.exit(1); });
+if (require.main === module) {
+  (async () => {
+    try {
+      await seedClubContent();
+    } catch (error) {
+      console.error(error);
+      process.exitCode = 1;
+    } finally {
+      await mongoose.disconnect();
+    }
+  })();
+}
+
+module.exports = { seedClubContent };

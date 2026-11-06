@@ -114,8 +114,8 @@ function bindEventRegistrationButtons(scope = document) {
     const eventId = button.dataset.eventId;
     if (eventId) {
       try {
-        await apiRequest(`/events/${eventId}/register`, { method: 'POST' });
-        showToast(`Registration for ${button.dataset.event} was successful.`);
+        const data = await apiRequest(`/events/${eventId}/register`, { method: 'POST' });
+        showToast(`${button.dataset.event}: ${data.registration.registrationStatus}.`);
       } catch (error) { handleApiError(error); }
       return;
     }
@@ -143,7 +143,7 @@ document.querySelector('#authForm')?.addEventListener('submit', async (event) =>
     setSession(data);
     closeModals();
     showToast(`Welcome back, ${data.user.name}.`);
-    window.setTimeout(() => { window.location.href = data.user.role === 'admin' ? 'admin.html' : 'profile.html'; }, 650);
+    window.setTimeout(() => { window.location.href = ['admin', 'teacher'].includes(data.user.role) ? 'admin.html' : 'profile.html'; }, 650);
   } catch (error) { handleApiError(error); }
   finally { submit.disabled = false; submit.innerHTML = 'Continue <span>→</span>'; }
 });
@@ -233,20 +233,70 @@ function escapeHtml(value = '') {
   return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[character]);
 }
 
-async function hydrateEventActions() {
-  try {
-    const { events } = await apiRequest('/events?status=Open');
-    const grid = document.querySelector('#event-grid');
-    if (!events.length || !grid) return;
-    grid.innerHTML = events.slice(0, 6).map((event, index) => `
+function renderEventCards(events, startIndex = 0, allowRegistration = true) {
+  return events.map((event, index) => {
+    const remaining = Math.max(0, Number(event.capacity || 0) - Number(event.confirmedCount || 0));
+    const registrationAction = allowRegistration
+      ? `<button class="button event-button register-trigger" data-event-id="${escapeHtml(event._id)}" data-event="${escapeHtml(event.name)}">${remaining === 0 ? 'Join Waitlist' : 'Enroll Now'} <span>→</span></button>`
+      : '<p class="event-ended">Registration closed</p>';
+    return `
       <article class="event-card">
-        <div class="card-topline"><span class="tag-badge">${escapeHtml(event.category)}</span><span class="event-number">${String(index + 1).padStart(2, '0')}</span></div>
+        <div class="card-topline"><span class="tag-badge">${escapeHtml(event.category)}</span><span class="event-number">${String(startIndex + index + 1).padStart(2, '0')}</span></div>
         <h3>${escapeHtml(event.name)}</h3>
         <p>${escapeHtml(event.description)}</p>
         <div class="event-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg><time datetime="${escapeHtml(event.date)}">${new Date(event.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}${event.location ? ` · ${escapeHtml(event.location)}` : ''}</time></div>
-        <button class="button event-button register-trigger" data-event-id="${escapeHtml(event._id)}" data-event="${escapeHtml(event.name)}">Enroll Now <span>→</span></button>
-      </article>`).join('');
+        <p class="event-capacity">${remaining} of ${Number(event.capacity || 0)} places remaining</p>
+        ${registrationAction}
+      </article>`;
+  }).join('');
+}
+
+async function hydrateEventActions() {
+  try {
+    const { events } = await apiRequest('/events');
+    const grid = document.querySelector('#event-grid');
+    const moreGrid = document.querySelector('#more-event-grid');
+    const moreControl = document.querySelector('#more-events-control');
+    const moreButton = document.querySelector('#toggle-more-events');
+    const previousSection = document.querySelector('#previous-events');
+    const previousSummary = document.querySelector('#previous-events-summary');
+    const previousGrid = document.querySelector('#previous-event-grid');
+    if (!grid || !moreGrid || !moreControl || !moreButton || !previousSection || !previousSummary || !previousGrid) return;
+
+    const now = Date.now();
+    const visibleEvents = events.filter((event) => event.status !== 'Draft');
+    const getEventEnd = (event) => event.endDate
+      ? new Date(event.endDate).getTime()
+      : new Date(event.date).getTime() + 60 * 60 * 1000;
+    const upcoming = visibleEvents
+      .filter((event) => event.status === 'Open' && getEventEnd(event) >= now)
+      .sort((left, right) => new Date(left.date) - new Date(right.date));
+    const previous = visibleEvents
+      .filter((event) => event.status !== 'Open' || getEventEnd(event) < now)
+      .sort((left, right) => new Date(right.date) - new Date(left.date));
+    const featuredEvents = upcoming.slice(0, 6);
+    const moreEvents = upcoming.slice(6);
+
+    grid.innerHTML = featuredEvents.length
+      ? renderEventCards(featuredEvents)
+      : '<p class="event-empty">No upcoming events right now.</p>';
+    moreGrid.innerHTML = renderEventCards(moreEvents, featuredEvents.length);
+    moreGrid.hidden = true;
+    moreControl.hidden = moreEvents.length === 0;
+    moreButton.setAttribute('aria-expanded', 'false');
+    moreButton.textContent = `Show more upcoming events (${moreEvents.length})`;
+    moreButton.onclick = () => {
+      const expanded = moreGrid.hidden;
+      moreGrid.hidden = !expanded;
+      moreButton.setAttribute('aria-expanded', String(expanded));
+      moreButton.textContent = expanded ? 'Show fewer upcoming events' : `Show more upcoming events (${moreEvents.length})`;
+    };
+
+    previousSection.hidden = previous.length === 0;
+    previousSummary.textContent = `Previous Events (${previous.length})`;
+    previousGrid.innerHTML = renderEventCards(previous, 0, false);
     bindEventRegistrationButtons(grid);
+    bindEventRegistrationButtons(moreGrid);
   } catch (_error) { /* Static cards remain usable while the backend is unavailable. */ }
 }
 
@@ -260,15 +310,56 @@ async function hydrateNotices() {
 }
 
 async function hydrateCommittee() {
+  const container = document.querySelector('#committee-container');
+  if (!container) return;
+
+  const categories = ['Patrons', 'Advisors', 'Executive Committee'];
+  let members;
+
   try {
-    const { members } = await apiRequest('/committee');
-    const grid = document.querySelector('#committee-grid');
-    if (!members.length || !grid) return;
-    grid.innerHTML = members.slice(0, 6).map((member) => {
-      const avatar = member.photo?.url ? `<img src="${escapeHtml(member.photo.url)}" alt="${escapeHtml(member.fullName)}" />` : escapeHtml(member.fullName?.charAt(0) || 'M');
-      return `<article class="member-card"><div class="avatar">${avatar}</div><h3>${escapeHtml(member.fullName)}</h3><span class="role-badge">${escapeHtml(member.position)}</span><p>${escapeHtml(member.department || 'Metropolitan University')}${member.studentId ? ` · ${escapeHtml(member.studentId)}` : ''}</p>${member.phoneNumber ? `<a href="tel:${escapeHtml(member.phoneNumber)}">${escapeHtml(member.phoneNumber)}</a>` : ''}</article>`;
-    }).join('');
-  } catch (_error) { /* Keep the sample committee until content is available. */ }
+    const data = await apiRequest('/committee');
+    if (!Array.isArray(data.members)) throw new Error('The committee response is invalid.');
+    members = data.members;
+  } catch (error) {
+    container.innerHTML = `<p role="status">Committee information could not be loaded. ${escapeHtml(error.message)}</p>`;
+    return;
+  }
+
+  function renderCategory(category = null) {
+    if (!category) {
+      container.innerHTML = `<div class="category-folder-grid">${categories.map((name) => {
+        const count = members.filter((member) => member.category === name).length;
+        return `<button class="category-folder-card" type="button" data-committee-category="${escapeHtml(name)}"><span class="folder-icon" aria-hidden="true">👥</span><h3>${escapeHtml(name)}</h3><p>${count} Members</p></button>`;
+      }).join('')}</div>`;
+      return;
+    }
+
+    const categoryMembers = members.filter((member) => member.category === category);
+    container.innerHTML = `<button class="back-category-btn" type="button" data-committee-back>← Back to Categories</button><h3 class="committee-category-title">${escapeHtml(category)}</h3><div class="committee-grid">${categoryMembers.length
+      ? categoryMembers.map((member) => {
+        const name = member.fullName || 'Member';
+        const image = member.photo?.url || `/images/members/${encodeURIComponent(name.trim())}.jpeg`;
+        return `<article class="member-card"><div class="avatar"><img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" class="member-poster-photo" /><span class="member-photo-fallback">${escapeHtml(name.charAt(0).toUpperCase())}</span></div><h3>${escapeHtml(name)}</h3><span class="role-badge">${escapeHtml(member.position || '')}</span>${member.department ? `<p>${escapeHtml(member.department)}</p>` : ''}</article>`;
+      }).join('')
+      : '<p style="color:var(--muted);">No members found.</p>'}</div>`;
+    container.querySelectorAll('.member-poster-photo').forEach((image) => {
+      image.addEventListener('error', () => {
+        image.style.display = 'none';
+        image.nextElementSibling.style.display = 'flex';
+      }, { once: true });
+    });
+  }
+
+  container.addEventListener('click', (event) => {
+    const categoryButton = event.target.closest('[data-committee-category]');
+    if (categoryButton) {
+      renderCategory(categoryButton.dataset.committeeCategory);
+      return;
+    }
+    if (event.target.closest('[data-committee-back]')) renderCategory();
+  });
+
+  renderCategory();
 }
 
 async function hydrateAchievements() {
@@ -288,7 +379,11 @@ async function hydrateCalendar() {
     const { events } = await apiRequest('/events?status=Open');
     const root = document.querySelector('#event-calendar');
     if (!events.length || !root) return;
-    root.innerHTML = `<div><p class="section-kicker">EVENT CALENDAR</p><h3>Plan your next game</h3></div><div class="calendar-event-list">${events.slice(0, 4).map((event) => `<span class="calendar-event"><strong>${new Date(event.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })}</strong>${escapeHtml(event.category)}${event.location ? ` · ${escapeHtml(event.location)}` : ''}</span>`).join('')}</div>`;
+    const upcoming = events
+      .filter((event) => (event.endDate ? new Date(event.endDate) : new Date(new Date(event.date).getTime() + 60 * 60 * 1000)) >= new Date())
+      .sort((left, right) => new Date(left.date) - new Date(right.date));
+    if (!upcoming.length) return;
+    root.innerHTML = `<div><p class="section-kicker">EVENT CALENDAR</p><h3>Plan your next game</h3></div><div class="calendar-event-list">${upcoming.slice(0, 4).map((event) => `<span class="calendar-event"><strong>${new Date(event.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })}</strong>${escapeHtml(event.category)}${event.location ? ` · ${escapeHtml(event.location)}` : ''}</span>`).join('')}</div>`;
   } catch (_error) { /* The calendar remains useful as an empty-state prompt while offline. */ }
 }
 

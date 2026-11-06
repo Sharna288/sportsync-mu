@@ -7,6 +7,7 @@ const EventRegistration = require('../models/EventRegistration');
 const { uploadBuffer } = require('../config/cloudinary');
 const { writeActivity } = require('../utils/activity');
 const { notifyMember, notifyApprovedMembers } = require('../utils/notifications');
+const { registerForEvent: createEventRegistration, setRegistrationStatus } = require('../services/eventRegistration');
 
 function pagination(request) {
   return { page: Math.max(Number(request.query.page) || 1, 1), limit: Math.min(Math.max(Number(request.query.limit) || 20, 1), 100) };
@@ -68,7 +69,10 @@ async function createEvent(request, response) {
 async function updateEvent(request, response) {
   const event = await Event.findById(request.params.id);
   if (!event) return response.status(404).json({ message: 'Event not found.' });
-  Object.assign(event, request.body);
+  if (request.user.role === 'teacher' && String(event.createdBy) !== String(request.user._id)) return response.status(403).json({ message: 'Teachers may manage only their own events.' });
+  ['name', 'description', 'date', 'endDate', 'category', 'location', 'capacity', 'status'].forEach((field) => {
+    if (request.body[field] !== undefined) event[field] = request.body[field];
+  });
   if (request.file) event.coverImage = await uploadBuffer(request.file.buffer, 'sportsync-mu/events', request.file.mimetype);
   await event.save();
   await writeActivity(request.user._id, 'Event updated', 'Event', event._id, event.name);
@@ -76,8 +80,10 @@ async function updateEvent(request, response) {
 }
 
 async function deleteEvent(request, response) {
-  const event = await Event.findByIdAndDelete(request.params.id);
+  const event = await Event.findById(request.params.id);
   if (!event) return response.status(404).json({ message: 'Event not found.' });
+  if (request.user.role === 'teacher' && String(event.createdBy) !== String(request.user._id)) return response.status(403).json({ message: 'Teachers may manage only their own events.' });
+  await event.deleteOne();
   await writeActivity(request.user._id, 'Event deleted', 'Event', event._id, event.name);
   response.status(204).end();
 }
@@ -109,27 +115,17 @@ async function deleteNotice(request, response) {
 }
 
 async function registerForEvent(request, response) {
-  const event = await Event.findById(request.params.eventId);
-  if (!event || event.status !== 'Open') return response.status(404).json({ message: 'This event is not open for registration.' });
-  const existing = await EventRegistration.exists({ user: request.user._id, event: event._id });
-  if (existing) return response.status(409).json({ message: 'You are already registered for this event.' });
-  const registrations = await EventRegistration.countDocuments({ event: event._id, registrationStatus: { $ne: 'Cancelled' } });
-  if (registrations >= event.capacity) return response.status(409).json({ message: 'This event has reached capacity.' });
-  const registration = await EventRegistration.create({
-    user: request.user._id, event: event._id, studentName: request.user.name, studentId: request.user.studentId,
-    department: request.user.department, phone: request.user.phone, eventName: event.name
-  });
-  request.user.registeredEvents.addToSet(event._id);
-  await request.user.save();
-  await notifyMember(request.user._id, 'registration', 'Registration successful', `You are registered for ${event.name}.`, { eventId: event._id });
+  const registration = await createEventRegistration(request.user, request.params.eventId);
+  await notifyMember(request.user._id, 'registration', 'Event registration received', `${registration.eventName}: ${registration.registrationStatus}.`, { eventId: registration.event });
   response.status(201).json({ registration });
 }
 
 async function listRegistrations(request, response) {
   const { page, limit } = pagination(request);
+  const query = request.user.role === 'admin' ? {} : { event: { $in: await Event.find({ createdBy: request.user._id }).distinct('_id') } };
   const [registrations, total] = await Promise.all([
-    EventRegistration.find().sort({ registrationDate: -1 }).skip((page - 1) * limit).limit(limit),
-    EventRegistration.countDocuments()
+    EventRegistration.find(query).sort({ registrationDate: -1 }).skip((page - 1) * limit).limit(limit),
+    EventRegistration.countDocuments(query)
   ]);
   response.json({ registrations, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 }
@@ -145,7 +141,19 @@ async function updateRegistration(request, response) {
   allowed.forEach((field) => { if (request.body[field] !== undefined) update[field] = request.body[field]; });
   const previous = await EventRegistration.findById(request.params.id);
   if (!previous) return response.status(404).json({ message: 'Registration not found.' });
-  const registration = await EventRegistration.findByIdAndUpdate(request.params.id, update, { new: true, runValidators: true });
+  if (request.user.role === 'teacher') {
+    const event = await Event.findById(previous.event);
+    if (!event || String(event.createdBy) !== String(request.user._id)) return response.status(403).json({ message: 'Teachers may review registrations for their own events.' });
+  }
+  let promotedRegistration;
+  let registration;
+  if (update.registrationStatus) {
+    const result = await setRegistrationStatus(request.params.id, update.registrationStatus);
+    registration = result.registration;
+    promotedRegistration = result.promotedRegistration;
+  } else {
+    registration = await EventRegistration.findByIdAndUpdate(request.params.id, update, { new: true, runValidators: true });
+  }
   if (!registration) return response.status(404).json({ message: 'Registration not found.' });
   const statusChanged = update.registrationStatus && update.registrationStatus !== previous.registrationStatus;
   const attendanceChanged = update.participationStatus && update.participationStatus !== previous.participationStatus;
@@ -155,6 +163,9 @@ async function updateRegistration(request, response) {
       attendanceChanged ? `Participation: ${registration.participationStatus}` : ''
     ].filter(Boolean).join(' · ');
     await notifyMember(registration.user, 'registration', 'Event registration updated', `${registration.eventName} — ${details}.`, { eventId: registration.event });
+  }
+  if (promotedRegistration) {
+    await notifyMember(promotedRegistration.user, 'registration', 'You have been moved off the waitlist', `${promotedRegistration.eventName} now has a place for you.`, { eventId: promotedRegistration.event });
   }
   await writeActivity(request.user._id, 'Event registration updated', 'EventRegistration', registration._id, registration.eventName);
   response.json({ registration });

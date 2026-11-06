@@ -21,8 +21,8 @@ SportsSync MU aims to make sports-club management more organized, accessible, se
 
 ## 🌐 Live Demo
 
-- Production preview: https://sportsync-mu.vercel.app
-- Use the Vercel deployment URL above for the public club portal and admin dashboard preview.
+- Listed preview URL: https://sportsync-mu.vercel.app (availability not verified during this revision).
+- GitHub repository: https://github.com/Sharna288/sportsync-mu
 - If a custom domain is configured later, replace this URL with the production domain in the docs and deployment notes.
 
 ---
@@ -61,6 +61,11 @@ SportsSync MU addresses this problem by providing a **single centralized platfor
 * Monitor login history and system activities
 * View analytics and export data
 
+### 🧑‍🏫 Teachers / Organizers
+
+* Create sports events and manage events they created
+* Review and approve registrations for their events
+
 ---
 
 # ✨ Features
@@ -70,7 +75,7 @@ SportsSync MU addresses this problem by providing a **single centralized platfor
 * **Member Registration** — Students can submit their information and apply for club membership.
 * **Membership Approval Workflow** — Applications can be pending, approved, or rejected by administrators.
 * **Secure Login** — Approved members can securely sign in using JWT-based authentication.
-* **Role-Based Access Control** — Different permissions are provided for members and administrators.
+* **Role-Based Access Control** — Student members, teachers/organizers, and administrators have separate permissions.
 * **Password Security** — Passwords are securely hashed before being stored in MongoDB.
 * **Password Change** — Authenticated members can update their passwords securely.
 * **JWT Sessions** — Authentication sessions are managed using JSON Web Tokens.
@@ -412,7 +417,7 @@ sportsync-mu/
 Before running the project, install:
 
 * Node.js 20 or later
-* MongoDB 7 or later, or MongoDB Atlas
+* MongoDB 7 or later, or MongoDB Atlas (not required for local development)
 * Cloudinary account for image uploads
 * Git
 
@@ -449,7 +454,7 @@ to:
 .env
 ```
 
-Then configure:
+Then configure the values below when using MongoDB Atlas or another MongoDB deployment:
 
 ```env
 PORT=5000
@@ -494,9 +499,21 @@ npm run seed:content
 
 ## 6. Start the Application
 
+For local development, start the app and its bundled local MongoDB replica set:
+
+```bash
+npm run dev
+```
+
+Local database files are persisted in `.cache/sportsync-local-db` and are excluded from Git. The development server also inserts the sample committee, events, notices, and achievements if they are missing. It does not use or overwrite `MONGODB_URI` in `.env`.
+
+To run against the MongoDB deployment configured in `.env`, use:
+
 ```bash
 npm start
 ```
+
+For automatic server restarts while using Atlas, use `npm run dev:atlas`.
 
 Open:
 
@@ -709,6 +726,22 @@ The project can be tested using:
 * Responsive UI testing
 
 Before deployment, all major user and administrator workflows should be tested.
+
+### Automated event-registration tests
+
+Run `npm test` to execute the Jest/Supertest integration suite against a temporary MongoDB replica set. Tests cover student role safety, role permissions, teacher event creation and review, successful/duplicate registration, concurrent capacity reservation, waitlisting, event overlap, default one-hour event duration, approval, cancellation, and FIFO promotion. Jest writes coverage output to `coverage/`.
+
+For existing data, back up MongoDB and run `npm run migrate:event-capacity` once before enabling the updated registration flow. Transactions require MongoDB Atlas or another replica-set/sharded deployment.
+
+## Technical documentation and evaluation
+
+- [Audit and implementation mapping](docs/AUDIT_AND_PLAN.md)
+- [Database schema](docs/DATABASE_SCHEMA.md)
+- [OpenAPI 3 specification](docs/openapi.yaml)
+- [Postman collection](docs/SportsSync-MU.postman_collection.json)
+- [Environment and deployment](docs/ENVIRONMENT_AND_DEPLOYMENT.md)
+- [Usability evaluation kit](docs/usability-evaluation.md)
+- [Project report revision draft](docs/PROJECT_REPORT.md)
 
 ---
 
