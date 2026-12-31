@@ -48,7 +48,7 @@ Create a database user with the minimum required read/write privileges, configur
 
 ## Production and Vercel
 
-The project README and deployment notes currently name `https://sportsync-mu.vercel.app` as a preview, but this repository does not contain a `vercel.json`. `server.js` exports the Express application and `public/` contains static assets. In Vercel project settings configure Node.js, the repository root, and all required environment variables (`MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, Cloudinary values, and bootstrap admin values). Confirm the current Vercel Express runtime behavior for the project before deployment; verify `/api/health`, login, role restrictions, image uploads, and transaction workflows after deploying. Vercel function instances must not depend on local upload disk; configure Cloudinary.
+The project README and deployment notes name `https://sportsync-mu.vercel.app` as a preview; its availability and live workflows still need manual verification. Vercel detects Express apps from a root `server.js` entry, so a `vercel.json` is not required for this project. Configure the repository root and all required environment variables (`MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, Cloudinary values, and bootstrap admin values) in the Vercel project. Vercel serves files in `public/` through its CDN and ignores Express `express.static()`, so verify the public pages and `/api/health`, login, role restrictions, image uploads, and transaction workflows after deploying. Vercel function instances must not depend on local upload disk; configure Cloudinary. See [Vercel's Express deployment guide](https://vercel.com/docs/frameworks/backend/express).
 
 ## Render
 

@@ -2,11 +2,11 @@
 
 **Project team:** Sharna Akther (232-115-288) and Ishrath Mahzhabin Khan (232-115-305), Team WebWeave  
 **Institution:** Metropolitan University  
-**Report status:** Source-based revision draft, 2026-11-06. Test results below come from the local Jest run; human usability results remain uncollected.
+**Report status:** Source-based revision draft, updated 2026-12-16. Automated test results, four anonymous SUS submissions, and facilitator-reported task completion results are documented.
 
 ## Abstract
 
-SportSync MU is a web platform for centralizing sports-club information and member workflows. The existing implementation uses Node.js, Express, MongoDB/Mongoose, JWT, bcryptjs, and a static HTML/CSS/JavaScript frontend. It includes student membership approval, profiles, event browsing and registration, club notices, committee and gallery content, notifications, login history, and an administrator dashboard. This revision adds a teacher/organizer role and advances event registration with transactional seat reservation, event-overlap checks, and waitlist promotion. Test results and human usability findings must be inserted from actual runs; they are not assumed in this draft.
+SportSync MU is a web platform for centralizing sports-club information and member workflows. The existing implementation uses Node.js, Express, MongoDB/Mongoose, JWT, bcryptjs, and a static HTML/CSS/JavaScript frontend. It includes student membership approval, profiles, event browsing and registration, club notices, committee and gallery content, notifications, login history, and an administrator dashboard. This revision adds a teacher/organizer role and advances event registration with transactional seat reservation, event-overlap checks, and waitlist promotion. Four consented SUS survey submissions produced a mean score of 58.13/100; the facilitator reported successful completion of all five assigned tasks by all four volunteers.
 
 ## 1. Introduction
 
@@ -66,6 +66,20 @@ eventRegistrationSchema.index({ user: 1, event: 1 }, { unique: true });
 
 Before enabling this release on an existing database, run `npm run migrate:event-capacity` once to initialize event counters from active registrations. Use Atlas or another replica-set/sharded MongoDB topology; standalone MongoDB does not support transactions.
 
+**Deployment configuration excerpt** (from `render.yaml`):
+
+```yaml
+services:
+  - type: web
+    name: sportsync-mu
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+```
+
+The full environment-variable list and local/hosted setup steps are in [ENVIRONMENT_AND_DEPLOYMENT.md](ENVIRONMENT_AND_DEPLOYMENT.md). `.env.example` contains placeholders only; real credentials must be configured privately in the hosting dashboard.
+
 ## 8. Technology Stack
 
 | Area | Technology in repository |
@@ -75,12 +89,12 @@ Before enabling this release on an existing database, run `npm run migrate:event
 | Data | MongoDB, Mongoose 8 |
 | Authentication | JWT, bcryptjs |
 | Images | Cloudinary with local development fallback |
-| Deployment | Vercel configuration/adapter and Render Blueprint |
+| Deployment | Render Blueprint is included. Vercel recognizes the root `server.js` Express app without a `vercel.json`; deployment instructions are included. |
 | Testing | Jest, Supertest, in-memory MongoDB replica set for integration tests |
 
 ## 9. Database Design and API Documentation
 
-The main collections are User, Event, EventRegistration, Notice, CommitteeMember, GalleryItem, Achievement, Notification, LoginHistory, and ActivityLog. Relationship references, validation rules, indexes, and the legacy Member model are listed in `DATABASE_SCHEMA.md`. The OpenAPI 3 specification and importable collection are `openapi.yaml` and `SportsSync-MU.postman_collection.json`.
+The main collections are User, Event, EventRegistration, Notice, CommitteeMember, GalleryItem, Achievement, Notification, LoginHistory, and ActivityLog. Relationship references, validation rules, indexes, and the legacy Member model are listed in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md). The OpenAPI 3 specification is [openapi.yaml](openapi.yaml); the importable API request collection is [SportsSync-MU.postman_collection.json](SportsSync-MU.postman_collection.json). Both document event, notice, and registration routes.
 
 Representative requests:
 
@@ -99,11 +113,11 @@ When full, response is `201` with `registrationStatus: "Waitlisted"`. Duplicate 
 
 Run `npm test` for the Jest/Supertest integration suite; it starts a one-node MongoDB replica set and exercises the API against transactions. Expected scenarios include signup role safety, role checks, teacher event creation, successful and duplicate registration, full-capacity waitlisting, overlap rejection, adjacent schedule acceptance, approval, cancellation, and FIFO promotion.
 
-**Actual results (2026-11-06):** 1 suite passed; 15 cases passed; 0 failed; 0 skipped. Coverage was 54.16% statements, 59.36% lines, 32.14% functions, and 37.27% branches across the complete repository. The integration suite ran against a MongoDB 7.0.14 replica set and includes a concurrent final-seat test. See `TEST_RESULTS.md` for the case list and scope limitation.
+**Actual results (2026-12-15):** 1 suite passed; 17 cases passed; 0 failed; 0 skipped. Coverage was 54.60% statements, 59.68% lines, 32.74% functions, and 38.37% branches across the complete repository. The integration suite ran against a MongoDB 7.0.14 replica set and includes a concurrent final-seat test and capacity validation. See `TEST_RESULTS.md` for the case list and scope limitation.
 
 ## 11. Usability Evaluation
 
-The study materials in `usability-evaluation.md` define seven tasks, a SUS questionnaire, participant instructions, and recording tables. Recruit real Metropolitan University students with consent. No participant results are included in this source revision; collect and analyze actual responses before making usability claims.
+The study kit in [usability-evaluation.md](usability-evaluation.md) contains the five tasks used in the evaluation, the 10-item SUS questionnaire, and the response/recording tables. Four distinct student volunteers submitted consented responses. The facilitator reported that all four volunteers completed all five tasks successfully (20 of 20 participant-task attempts; 100%). Their mean SUS score is **58.13/100** (individual scores: 72.5, 60.0, 62.5, and 37.5; range 37.5–72.5). Two volunteers accidentally selected P01, so the two submissions are labelled P01-A and P01-B by response order; P04 and P05 were selected once each. The SUS result is a small-sample descriptive result and should not be presented as a broad usability claim.
 
 The sample content seeder preserves existing committee records: it identifies members by student ID, creates only missing records, and fills only blank fields on existing records. It does not delete committee members or overwrite their non-empty details. Review any committee corrections against verified information before changing member records.
 
@@ -131,7 +145,7 @@ SportSync MU provides a central club portal and administrative workflows. The so
 | API requests / responses | OpenAPI and Postman artifacts included; capture actual responses after running against a configured deployment. |
 | Automated report / screenshots | Generated report should be attached after `npm test`; no screenshots are fabricated here. |
 | Committee data preservation | The content seeder creates missing committee entries and fills blank fields only; it does not delete or overwrite populated committee fields. |
-| GitHub repository | README currently names `https://github.com/Sharna288/sportsync-mu.git`; verify it is the actual project repository and accessible before submission. |
-| Live URL | Deployment docs name `https://sportsync-mu.vercel.app`; verify health, login, and role workflows before treating as live evidence. |
-| Original report | No report document was present in the inspected workspace. This is a source-based report draft, not an in-place edit of the unavailable report file. |
-| Participant usability results | Not collected; fill the results table only after real student sessions. Do not infer usability scores from automated tests. |
+| GitHub repository | [Sharna288/sportsync-mu](https://github.com/Sharna288/sportsync-mu) |
+| Live URL | [sportsync-mu.vercel.app](https://sportsync-mu.vercel.app) is listed as the live preview; verify page loading and deployed workflows before claiming they were validated. |
+| Original report | No report document was present in the inspected workspace. This is a source-based report draft, not an in-place edit of the unavailable original report file. |
+| Participant usability results | Four distinct volunteer SUS submissions and facilitator-reported success on all five tasks are recorded in `usability-evaluation.md`; two volunteers accidentally selected P01 and are labelled P01-A/P01-B. |
