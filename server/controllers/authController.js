@@ -14,22 +14,45 @@ function publicUser(user) {
 }
 
 async function register(request, response) {
-  const { name, email, password, phone, studentId, department, batch, session, gender = '' } = request.body;
-  if (!name || !email || !password || !phone || !studentId || !department || !batch || !session) {
-    return response.status(400).json({ message: 'Name, email, password, phone, student ID, department, batch, and session are required.' });
+  const { name, email, password, confirmPassword, role = 'member', phone, studentId, department, batch, session, gender = '', designation = '' } = request.body;
+  if (!name || !email || !password || !department) {
+    return response.status(400).json({ message: 'Name, email, password, and department are required.' });
+  }
+  if (!['member', 'teacher'].includes(role)) {
+    return response.status(400).json({ message: 'Role must be member or teacher.' });
+  }
+  if (role === 'member' && (!phone || !studentId || !batch || !session)) {
+    return response.status(400).json({ message: 'Phone, student ID, department, batch, and session are required for students.' });
+  }
+  if (role === 'teacher' && !designation) {
+    return response.status(400).json({ message: 'Designation is required for teachers.' });
+  }
+  if (confirmPassword && password !== confirmPassword) {
+    return response.status(400).json({ message: 'Password and confirm password do not match.' });
   }
   if (password.length < 8) return response.status(400).json({ message: 'Password must contain at least 8 characters.' });
 
-  const exists = await User.exists({ $or: [{ email: email.toLowerCase() }, { studentId }] });
-  if (exists) return response.status(409).json({ message: 'An account already exists with this email or student ID.' });
+  const accountConditions = [{ email: email.toLowerCase() }];
+  if (role === 'member' && studentId) accountConditions.push({ studentId });
+  const exists = await User.exists({ $or: accountConditions });
+  if (exists) return response.status(409).json({ message: role === 'teacher'
+    ? 'An account already exists with this email.'
+    : 'An account already exists with this email or student ID.' });
 
   const profilePhoto = request.file ? await uploadBuffer(request.file.buffer, 'sportsync-mu/profiles', request.file.mimetype) : {};
   const user = await User.create({
-    name, email, password: await bcrypt.hash(password, 12), phone, studentId, department, batch, session, gender,
-    profilePhoto, status: 'Pending'
+    name, email, password: await bcrypt.hash(password, 12), phone: phone || '', studentId: role === 'member' ? studentId : undefined,
+    department, batch: batch || '', session: session || '', gender: role === 'member' ? gender : '', designation: role === 'teacher' ? designation : '',
+    profilePhoto, role, status: role === 'teacher' ? 'Approved' : 'Pending'
   });
-  await notifyMember(user._id, 'welcome', 'Welcome to SportsSync MU', 'Your account is pending administrator approval. We will notify you once it is approved.');
-  response.status(201).json({ message: 'Registration submitted. Your account is pending approval.', user: publicUser(user) });
+  await notifyMember(user._id, 'welcome', 'Welcome to SportsSync MU',
+    role === 'teacher'
+      ? 'Your teacher profile has been created.'
+      : 'Your account is pending administrator approval. We will notify you once it is approved.');
+  response.status(201).json({
+    message: role === 'teacher' ? 'Teacher registration completed.' : 'Registration submitted. Your account is pending approval.',
+    user: publicUser(user)
+  });
 }
 
 async function login(request, response) {
@@ -76,7 +99,7 @@ async function getCurrentUser(request, response) {
 }
 
 async function updateProfile(request, response) {
-  const allowedFields = ['name', 'phone', 'department', 'batch', 'session', 'gender'];
+  const allowedFields = ['name', 'phone', 'department', 'designation', 'batch', 'session', 'gender'];
   allowedFields.forEach((field) => {
     if (request.body[field] !== undefined) request.user[field] = request.body[field];
   });

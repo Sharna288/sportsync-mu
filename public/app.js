@@ -63,6 +63,7 @@ function closeModals() {
 
 function showLoginForm() {
   authCard?.classList.remove('registration-mode');
+  authCard?.classList.remove('teacher-registration-mode');
   const title = document.querySelector('#modalTitle');
   const description = document.querySelector('#auth-description');
   if (title) title.textContent = 'Welcome to the team.';
@@ -75,7 +76,28 @@ function showRegistrationForm() {
   const description = document.querySelector('#auth-description');
   if (title) title.textContent = 'Join SportsSync MU.';
   if (description) description.textContent = 'Complete your membership profile. An administrator will review your application.';
+  showJoinRole('member');
 }
+
+function showJoinRole(role) {
+  authCard?.classList.toggle('teacher-registration-mode', role === 'teacher');
+  document.querySelectorAll('.join-role-option').forEach((button) => {
+    button.classList.toggle('is-active', button.dataset.role === role);
+  });
+  const title = document.querySelector('#modalTitle');
+  const description = document.querySelector('#auth-description');
+  if (role === 'teacher') {
+    if (title) title.textContent = 'Join as a Teacher.';
+    if (description) description.textContent = 'Add your teacher profile and submit it for the club administrator.';
+  } else {
+    if (title) title.textContent = 'Join SportsSync MU.';
+    if (description) description.textContent = 'Complete your student membership profile. An administrator will review your application.';
+  }
+}
+
+document.querySelectorAll('.join-role-option').forEach((button) => {
+  button.addEventListener('click', () => showJoinRole(button.dataset.role));
+});
 
 function handleApiError(error) {
   if (error instanceof TypeError && /fetch/i.test(error.message)) {
@@ -152,16 +174,42 @@ document.querySelector('#memberRegistrationForm')?.addEventListener('submit', as
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
+  const formData = new FormData(form);
+  if (formData.get('password') !== formData.get('confirmPassword')) {
+    showToast('Password and confirm password do not match.');
+    return;
+  }
   const submit = form.querySelector('button[type="submit"]');
   submit.disabled = true;
   submit.textContent = 'Submitting…';
   try {
-    const data = await apiRequest('/auth/register', { method: 'POST', body: new FormData(form) });
+    const data = await apiRequest('/auth/register', { method: 'POST', body: formData });
     form.reset();
     showLoginForm();
     showToast(data.message);
   } catch (error) { handleApiError(error); }
   finally { submit.disabled = false; submit.innerHTML = 'Submit for approval <span>→</span>'; }
+});
+
+document.querySelector('#teacherRegistrationForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const formData = new FormData(form);
+  if (formData.get('password') !== formData.get('confirmPassword')) {
+    showToast('Password and confirm password do not match.');
+    return;
+  }
+  const submit = form.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  submit.textContent = 'Submitting…';
+  try {
+    const data = await apiRequest('/auth/register', { method: 'POST', body: formData });
+    form.reset();
+    showLoginForm();
+    showToast(data.message);
+  } catch (error) { handleApiError(error); }
+  finally { submit.disabled = false; submit.innerHTML = 'Submit as Teacher <span>→</span>'; }
 });
 
 document.querySelector('#registerForm')?.addEventListener('submit', (event) => {

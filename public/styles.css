@@ -1126,13 +1126,60 @@ footer > p {
   display: none !important; 
 }
 
+.join-role-switch {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #eef3fa;
+}
+
+.join-role-option {
+  height: 38px;
+  border: 0;
+  border-radius: 7px;
+  color: #59677a;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.join-role-option.is-active {
+  color: var(--white);
+  background: var(--blue);
+  box-shadow: 0 4px 12px rgba(27, 104, 226, .22);
+}
+
 .modal-card.registration-mode #authForm, 
 .modal-card.registration-mode #auth-switch { 
   display: none; 
 }
 
-.modal-card.registration-mode .member-registration-form { 
+.modal-card.registration-mode .join-role-switch {
+  display: grid;
+}
+
+.modal-card.registration-mode:not(.teacher-registration-mode) .member-registration-form { 
   display: grid !important; 
+}
+
+.modal-card.registration-mode.teacher-registration-mode .member-registration-form {
+  display: none !important;
+}
+
+.teacher-registration-form {
+  display: none !important;
+}
+
+.modal-card.registration-mode.teacher-registration-mode .teacher-registration-form {
+  display: grid !important;
+}
+
+.form-grid .full-width {
+  grid-column: 1 / -1;
 }
 
 .form-grid { 
@@ -1149,6 +1196,22 @@ footer > p {
 .member-registration-form input[type="file"] { 
   padding: 9px; 
   font-size: 11px; 
+}
+
+.teacher-registration-form input[type="file"] {
+  padding: 9px;
+  font-size: 11px;
+}
+
+@media (max-width: 560px) {
+  .modal-card {
+    width: calc(100% - 24px);
+    padding: 24px 18px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Lightbox & Toast */
